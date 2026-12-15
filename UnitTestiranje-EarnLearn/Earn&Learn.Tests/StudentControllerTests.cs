@@ -613,6 +613,80 @@ namespace Earn_Learn.Tests
         }
 
         [TestMethod]
+        public async Task PretraziTutore_PoPrezimenu_VracaOdgovarajucegTutora()
+        {
+            var opcije = NapraviOpcije();
+            var tutor = NapraviTutora("t1");
+            tutor.Prezime = "Hadžić";
+
+            Ubaci(opcije, tutor);
+
+            using var baza = new ApplicationDbContext(opcije);
+            var controller = NapraviController(NapraviUserManagerMock(), baza);
+
+            // Pretraga "had" odgovara početku prezimena "Hadžić".
+            var result = await controller.PretraziTutore("had") as JsonResult;
+
+            Assert.IsNotNull(result);
+            var tutori = UJson(result.Value);
+
+            Assert.AreEqual(1, tutori.GetArrayLength());
+            Assert.AreEqual("t1", tutori[0].GetProperty("id").GetString());
+        }
+
+        [TestMethod]
+        public async Task PretraziTutore_NemaRezultata_VracaPraznuListu()
+        {
+            var opcije = NapraviOpcije();
+            Ubaci(opcije, NapraviTutora("t1"));
+
+            using var baza = new ApplicationDbContext(opcije);
+            var controller = NapraviController(NapraviUserManagerMock(), baza);
+
+            var result = await controller.PretraziTutore("nepostojeci") as JsonResult;
+
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, UJson(result.Value).GetArrayLength());
+        }
+
+        [TestMethod]
+        public async Task PretraziTutore_ViseOdPetTutora_VracaNajvisePet()
+        {
+            var opcije = NapraviOpcije();
+
+            Ubaci(opcije,
+                NapraviTutora("t1", 10, 1, 1),
+                NapraviTutora("t2", 10, 2, 2),
+                NapraviTutora("t3", 10, 3, 3),
+                NapraviTutora("t4", 10, 4, 4),
+                NapraviTutora("t5", 10, 5, 5),
+                NapraviTutora("t6", 10, 5, 100));
+
+            using var baza = new ApplicationDbContext(opcije);
+            var controller = NapraviController(NapraviUserManagerMock(), baza);
+
+            var result = await controller.PretraziTutore("ime") as JsonResult;
+
+            Assert.IsNotNull(result);
+            var tutori = UJson(result.Value);
+
+            Assert.AreEqual(5, tutori.GetArrayLength());
+            Assert.AreEqual("t6", tutori[0].GetProperty("id").GetString());
+        }
+
+        [TestMethod]
+        public async Task PretraziTutore_NullUpit_VracaPraznuListu()
+        {
+            using var baza = new ApplicationDbContext(NapraviOpcije());
+            var controller = NapraviController(NapraviUserManagerMock(), baza);
+
+            var result = await controller.PretraziTutore(null!) as JsonResult;
+
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, UJson(result.Value).GetArrayLength());
+        }
+
+        [TestMethod]
         public void StudentDashboardViewModel_NovaInstanca_PodrazumijevaneVrijednostiSuPrazne()
         {
             var model = new StudentDashboardViewModel();
