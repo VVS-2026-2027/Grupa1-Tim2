@@ -60,7 +60,7 @@ Metoda je imala dovoljnu kompleksnost, ali nije imala algoritam preračunavanja 
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `d6b80a5`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
