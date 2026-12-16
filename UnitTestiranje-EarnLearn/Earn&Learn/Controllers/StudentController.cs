@@ -6,9 +6,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 
 namespace Earn_Learn.Controllers
-{
+{ 
     [RoleOnly(Uloga.Student)]
     public class StudentController : Controller
     {
@@ -165,10 +166,8 @@ namespace Earn_Learn.Controllers
             TempData["Uspjeh"] = "Termin je uspješno otkazan. Novac je vraćen na vaš račun.";
             return RedirectToAction("MojiCasovi");
         }
-
         [HttpGet]
         [AllowAnonymous]
-
         public async Task<IActionResult> PretraziTutore(
             string query,
             double? minCijena = null,
@@ -177,6 +176,9 @@ namespace Earn_Learn.Controllers
         {
             if (string.IsNullOrWhiteSpace(query))
                 return Json(new List<object>());
+
+            var stopwatch = Stopwatch.StartNew();
+            long memorijaPrije = GC.GetTotalAllocatedBytes();
 
             var q = query.ToLower().Trim();
 
@@ -210,6 +212,7 @@ namespace Earn_Learn.Controllers
                 t.Rang = (t.ProsjecnaOcjena * 0.7) + (t.BrojOdrzanihCasova * 0.3);
 
             int n = tutori.Count;
+
             for (int i = 0; i < n - 1; i++)
             {
                 for (int j = 0; j < n - i - 1; j++)
@@ -232,6 +235,13 @@ namespace Earn_Learn.Controllers
                 cijenaPoSatu = t.CijenaPoSatu,
                 predmeti = t.Predmeti
             });
+
+            stopwatch.Stop();
+
+            long memorijaPoslije = GC.GetTotalAllocatedBytes();
+
+            Debug.WriteLine($"Vrijeme: {stopwatch.Elapsed.TotalMilliseconds} ms");
+            Debug.WriteLine($"Memorija: {memorijaPoslije - memorijaPrije} bytes");
 
             return Json(rezultati);
         }
