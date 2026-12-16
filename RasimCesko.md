@@ -147,26 +147,50 @@ Napomena: mjerenje je rađeno nad EF Core InMemory providerom, pa su apsolutna v
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `HASH_REFAKTORING`
+
+Refaktoring je urađen nad finalnom verzijom iz tuninga (`VerifikujTutora3`) u novu metodu `VerifikujTutora4`, a stare verzije su ostavljene netaknute radi poređenja. Radilo se u malim koracima uz commit prije početka, a regresija je provjerena (slajd "Refactoring Safely": retest) testom pariteta `Tuning_SveVerzijeDajuIdenticanRezultatKaoOriginal`, proširenim na `VerifikujTutora4` (15 scenarija). Svih 812 testova prolazi.
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
+Stavke su numerisane redoslijedom kojim se pojavljuju u checklisti "Summary of Refactorings" iz Predavanja 8-1 (slajdovi 17–24), posebno za svaki nivo.
+
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | Replace a magic number with a named constant | Data Level, stavka 1 | Broj `100` zamijenjen konstantom `PunProcenat`, a literal `"[]"` konstantom `PrazanJsonNiz`. |
+| **2.** | Rename a variable with a clearer or more informative name | Data Level, stavka 2 | `ids` je postao `predmetiNaCekanju`, a `predmetId` je postao `idPredmeta`. |
+| **3.** | Replace an expression with a routine | Data Level, stavka 4 | Duplirani blok "dodaj ili preskoči" iz liste i iz pojedinačnog predmeta sveden na jednu metodu `DodajAkoNePostoji`. |
+| **4.** | Move a complex boolean expression into a well-named boolean function | Statement Level, stavka 2 | Uslovi izdvojeni u `JeTutor(...)` i `ImaListuPredmetaNaCekanju(...)`. |
+| **5.** | Return as soon as you know the answer instead of assigning a return value within nested if-then-else statements | Statement Level, stavka 5 | Duboko ugniježđeni `if` zamijenjen guard klauzulama s ranim povratkom (`NotFound`). |
+| **6.** | Extract a routine | Routine Level, stavka 1 | Izdvojene `ObradiListuPredmetaNaCekanju`, `ObradiPojedinacniPredmetNaCekanju` i `NapraviPorukuUspjeha`. |
+| **7.** | Convert a long routine to a class | Routine Level, stavka 3 | Stanje i pravilo dodavanja (`Dodano`, `Preskoceno`, `NoveVeze`, `DodajAkoNePostoji`) prešli u privatnu klasu `ObradaPredmeta`. |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | 12 | 2 | -10 |
+| **Broj linija koda (LOC)** | 82 | 21 | -61 |
+| **Indeks održavanja (MI)** | 42 | 57 | +15 |
+
+Metrike novih članova: `JeTutor` MI 89 / V(G) 2, `ImaListuPredmetaNaCekanju` MI 90 / 2, `ObradiListuPredmetaNaCekanju` MI 72 / 4, `ObradiPojedinacniPredmetNaCekanju` MI 76 / 2, `NapraviPorukuUspjeha` MI 71 / 2, `DodajAkoNePostoji` MI 70 / 2. Klasa `ObradaPredmeta` ima MI 85, V(G) 10 (zbir svih njenih članova).
+
+Performanse nakon refaktoringa (isto mjerenje: 300 iteracija, 30 zagrijavanja, 200 predmeta; benchmark je pokrenut ponovo, pa se apsolutni brojevi malo razlikuju od tabele u sekciji 3.1, što je šum mjerenja):
+
+| Verzija | Srednje vrijeme (ms) | Medijan (ms) | Alocirana memorija (KB) |
+| :--- | :---: | :---: | :---: |
+| 3. `VerifikujTutora3` | 0.831 | 0.595 | 279.6 |
+| 4. `VerifikujTutora4` (refaktoring) | 0.970 | 0.553 | 279.3 |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+
+  ![Code Metrics nakon refaktoringa](dodatak_izvjestaju/rasim_cesko/metrike_refaktoring.png)
+
+  ![Code Metrics nakon refaktoringa – klasa ObradaPredmeta](dodatak_izvjestaju/rasim_cesko/metrike_refaktoring_2.png)
+
+  ![Benchmark nakon refaktoringa](dodatak_izvjestaju/rasim_cesko/benchmark_refaktoring.png)
+
+  ![Test Runner nakon refaktoringa](dodatak_izvjestaju/rasim_cesko/test_runner_refaktoring.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** Glavna metoda sada samo orkestrira pozive helpera (V(G) 12 → 2, LOC 82 → 21, MI 42 → 57), pa se čita kao opis toka, a svaki helper ima V(G) najviše 4 i može se testirati zasebno. Kompleksnost nije nestala nego je raspoređena po helperima i klasi `ObradaPredmeta`, pa je zbir V(G) svih dijelova veći nego prije (24 naspram 12), ali je svaki dio jednostavan i ima visok MI (70–90). Performanse su ostale iste (memorija 279.3 naspram 279.6 KB, medijan 0.553 naspram 0.595 ms, a razlika u srednjem vremenu je u okviru šuma), što uz zeleni test pariteta potvrđuje da refaktoring nije promijenio ponašanje.

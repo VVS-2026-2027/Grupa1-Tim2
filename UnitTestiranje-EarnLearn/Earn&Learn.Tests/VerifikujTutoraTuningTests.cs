@@ -15,7 +15,7 @@ namespace Earn_Learn.Tests
 {
     /// <summary>
     /// Code tuning metode VerifikujTutora:
-    ///  1) provjera da sve verzije (original, 1, 2, 3) daju identično ponašanje,
+    ///  1) provjera da sve verzije (original, 1, 2, 3, 4 - refaktoring) daju identično ponašanje,
     ///  2) mjerenje vremena i alocirane memorije (kategorija "Benchmark").
     ///
     /// Benchmark se pokreće zasebno, u Release konfiguraciji:
@@ -35,6 +35,7 @@ namespace Earn_Learn.Tests
             ("1. Tehnika 1 VerifikujTutora1", (c, id) => c.VerifikujTutora1(id)),
             ("2. Tehnika 2 VerifikujTutora2", (c, id) => c.VerifikujTutora2(id)),
             ("3. Tehnika 3 VerifikujTutora3", (c, id) => c.VerifikujTutora3(id)),
+            ("4. Refaktoring VerifikujTutora4", (c, id) => c.VerifikujTutora4(id)),
         };
 
         // ---------- Pomoćne metode ----------

@@ -507,6 +507,106 @@ namespace Earn_Learn.Controllers
             return RedirectToAction(nameof(ZahtjeviZaVerifikaciju));
         }
 
+        // ---------- Refaktoring (polazište: VerifikujTutora3) ----------
+        // Ponašanje je identično VerifikujTutora3, a struktura je razložena na male metode s jasnim nazivima.
+        private const string PrazanJsonNiz = "[]";
+        private const int PunProcenat = 100;
+
+        [NonAction]
+        public async Task<IActionResult> VerifikujTutora4(string id)
+        {
+            var tutor = await _userManager.FindByIdAsync(id);
+            if (!JeTutor(tutor))
+                return NotFound();
+
+            tutor.VerifikovanTutor = true;
+            tutor.PredmetiNaCekanjuJson ??= PrazanJsonNiz;
+
+            var obrada = new ObradaPredmeta(() => UcitajPostojecePredmete2(tutor.Id));
+            await ObradiListuPredmetaNaCekanju(tutor, obrada);
+            await ObradiPojedinacniPredmetNaCekanju(tutor, obrada);
+            _context.KorisnikPredmet.AddRange(obrada.NoveVeze);
+
+            await _userManager.UpdateAsync(tutor);
+            await _context.SaveChangesAsync();
+
+            TempData["Uspjeh"] = NapraviPorukuUspjeha(tutor, obrada);
+            return RedirectToAction(nameof(ZahtjeviZaVerifikaciju));
+        }
+
+        private static bool JeTutor([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] Korisnik? korisnik)
+        {
+            return korisnik != null && korisnik.Uloga == Uloga.Tutor;
+        }
+
+        private static bool ImaListuPredmetaNaCekanju(string? json)
+        {
+            return !string.IsNullOrEmpty(json) && json != PrazanJsonNiz;
+        }
+
+        private async Task ObradiListuPredmetaNaCekanju(Korisnik tutor, ObradaPredmeta obrada)
+        {
+            if (!ImaListuPredmetaNaCekanju(tutor.PredmetiNaCekanjuJson))
+                return;
+
+            var predmetiNaCekanju = System.Text.Json.JsonSerializer.Deserialize<List<int>>(tutor.PredmetiNaCekanjuJson);
+            foreach (var idPredmeta in predmetiNaCekanju ?? new List<int>())
+                await obrada.DodajAkoNePostoji(tutor.Id, idPredmeta);
+
+            tutor.PredmetiNaCekanjuJson = PrazanJsonNiz;
+        }
+
+        private async Task ObradiPojedinacniPredmetNaCekanju(Korisnik tutor, ObradaPredmeta obrada)
+        {
+            if (!tutor.PredmetNaCekanjaId.HasValue)
+                return;
+
+            await obrada.DodajAkoNePostoji(tutor.Id, tutor.PredmetNaCekanjaId.Value);
+            tutor.PredmetNaCekanjaId = null;
+        }
+
+        private static string NapraviPorukuUspjeha(Korisnik tutor, ObradaPredmeta obrada)
+        {
+            var poruka = $"Tutor {tutor.Ime} {tutor.Prezime} je uspješno verifikovan.";
+            if (obrada.Ukupno == 0)
+                return poruka;
+
+            int procenatDodanih = obrada.Dodano * PunProcenat / obrada.Ukupno;
+            return poruka + $" Dodano predmeta: {obrada.Dodano} od {obrada.Ukupno} ({procenatDodanih}%).";
+        }
+
+        // Stanje i pravilo dodavanja predmeta tutoru (lista i pojedinačni predmet koriste istu logiku).
+        // Postojeći predmeti se učitavaju lijeno, tek pri prvom predmetu koji treba provjeriti.
+        private sealed class ObradaPredmeta
+        {
+            private readonly Func<Task<HashSet<int>>> _ucitajPostojecePredmete;
+            private HashSet<int>? _postojeciPredmeti;
+
+            public ObradaPredmeta(Func<Task<HashSet<int>>> ucitajPostojecePredmete)
+            {
+                _ucitajPostojecePredmete = ucitajPostojecePredmete;
+            }
+
+            public List<KorisnikPredmet> NoveVeze { get; } = new();
+            public int Dodano { get; private set; }
+            public int Preskoceno { get; private set; }
+            public int Ukupno => Dodano + Preskoceno;
+
+            public async Task DodajAkoNePostoji(string idTutora, int idPredmeta)
+            {
+                _postojeciPredmeti ??= await _ucitajPostojecePredmete();
+
+                if (_postojeciPredmeti.Contains(idPredmeta))
+                {
+                    Preskoceno++;
+                    return;
+                }
+
+                NoveVeze.Add(new KorisnikPredmet { idKorisnika = idTutora, idPredmeta = idPredmeta });
+                Dodano++;
+            }
+        }
+
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
