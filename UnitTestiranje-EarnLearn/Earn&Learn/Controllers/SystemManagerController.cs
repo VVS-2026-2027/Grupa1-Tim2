@@ -424,6 +424,89 @@ namespace Earn_Learn.Controllers
             return predmeti.ToHashSet();
         }
 
+        // ---------- Code tuning, tehnika 3 ----------
+        // Tehnika 3: izdvajanje invarijanti petlje u lokalne varijable (tutor.Id, nullable .Value)
+        // i grupno dodavanje novih veza jednim AddRange umjesto Add po stavci.
+        [NonAction]
+        public async Task<IActionResult> VerifikujTutora3(string id)
+        {
+            var tutor = await _userManager.FindByIdAsync(id);
+            if (tutor == null || tutor.Uloga != Uloga.Tutor)
+                return NotFound();
+
+            int dodano = 0;
+            int preskoceno = 0;
+
+            tutor.VerifikovanTutor = true;
+            tutor.PredmetiNaCekanjuJson ??= "[]";
+            string tutorId = tutor.Id;
+            HashSet<int>? postojeci = null;
+            var noveVeze = new List<KorisnikPredmet>();
+
+            if (!string.IsNullOrEmpty(tutor.PredmetiNaCekanjuJson) && tutor.PredmetiNaCekanjuJson != "[]")
+            {
+                var ids = System.Text.Json.JsonSerializer.Deserialize<List<int>>(tutor.PredmetiNaCekanjuJson);
+                if (ids != null)
+                {
+                    foreach (var predmetId in ids)
+                    {
+                        postojeci ??= await UcitajPostojecePredmete2(tutorId);
+                        if (!postojeci.Contains(predmetId))
+                        {
+                            noveVeze.Add(new KorisnikPredmet
+                            {
+                                idKorisnika = tutorId,
+                                idPredmeta = predmetId
+                            });
+                            dodano++;
+                        }
+                        else
+                        {
+                            preskoceno++;
+                        }
+                    }
+                }
+                tutor.PredmetiNaCekanjuJson = "[]";
+            }
+
+            if (tutor.PredmetNaCekanjaId.HasValue)
+            {
+                int pojedinacniId = tutor.PredmetNaCekanjaId.Value;
+                postojeci ??= await UcitajPostojecePredmete2(tutorId);
+                if (!postojeci.Contains(pojedinacniId))
+                {
+                    noveVeze.Add(new KorisnikPredmet
+                    {
+                        idKorisnika = tutorId,
+                        idPredmeta = pojedinacniId
+                    });
+                    dodano++;
+                }
+                else
+                {
+                    preskoceno++;
+                }
+                tutor.PredmetNaCekanjaId = null;
+            }
+
+            if (noveVeze.Count > 0)
+                _context.KorisnikPredmet.AddRange(noveVeze);
+
+            await _userManager.UpdateAsync(tutor);
+            await _context.SaveChangesAsync();
+
+            var poruka = $"Tutor {tutor.Ime} {tutor.Prezime} je uspješno verifikovan.";
+            int ukupno = dodano + preskoceno;
+            if (ukupno > 0)
+            {
+                int procenat = dodano * 100 / ukupno;
+                poruka += $" Dodano predmeta: {dodano} od {ukupno} ({procenat}%).";
+            }
+            TempData["Uspjeh"] = poruka;
+
+            return RedirectToAction(nameof(ZahtjeviZaVerifikaciju));
+        }
+
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
