@@ -166,7 +166,6 @@ namespace Earn_Learn.Controllers
             TempData["Uspjeh"] = "Termin je uspješno otkazan. Novac je vraćen na vaš račun.";
             return RedirectToAction("MojiCasovi");
         }
-
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> PretraziTutore(
@@ -182,21 +181,15 @@ namespace Earn_Learn.Controllers
             long memorijaPrije = GC.GetTotalAllocatedBytes();
 
             var q = query.Trim();
-
-            var escapedQuery = q
-                .Replace("\\", "\\\\")
-                .Replace("%", "\\%")
-                .Replace("_", "\\_");
-
-            var pattern = $"%{escapedQuery}%";
+            var pattern = KreirajLikePattern(q);
 
             var tutori = await _context.Users
                 .Where(u => u.Uloga == Uloga.Tutor)
                 .Where(u => EF.Functions.Like(u.Ime, pattern, "\\") ||
-            EF.Functions.Like(u.Prezime, pattern, "\\") ||
-            _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
-                _context.Predmet.Any(p => p.id == kp.idPredmeta &&
-                    EF.Functions.Like(p.naziv, pattern, "\\"))))
+                    EF.Functions.Like(u.Prezime, pattern, "\\") ||
+                    _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
+                        _context.Predmet.Any(p => p.id == kp.idPredmeta &&
+                            EF.Functions.Like(p.naziv, pattern, "\\"))))
                 .Where(u => minCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu >= minCijena))
                 .Where(u => maxCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu <= maxCijena))
                 .Where(u => minRejting == null || (u.ProsjecnaOcjena != null && u.ProsjecnaOcjena >= minRejting))
@@ -241,6 +234,15 @@ namespace Earn_Learn.Controllers
             Debug.WriteLine($"Memorija: {memorijaPoslije - memorijaPrije} bytes");
 
             return Json(rezultati);
+        }
+        private static string KreirajLikePattern(string query)
+        {
+            var escapedQuery = query
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+
+            return $"%{escapedQuery}%";
         }
 
 
