@@ -181,15 +181,22 @@ namespace Earn_Learn.Controllers
             var stopwatch = Stopwatch.StartNew();
             long memorijaPrije = GC.GetTotalAllocatedBytes();
 
-            var q = query.ToLower().Trim();
+            var q = query.Trim();
+
+            var escapedQuery = q
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+
+            var pattern = $"%{escapedQuery}%";
 
             var tutori = await _context.Users
                 .Where(u => u.Uloga == Uloga.Tutor)
-                .Where(u => u.Ime.ToLower().Contains(q) ||
-                            u.Prezime.ToLower().Contains(q) ||
-                            _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
-                                _context.Predmet.Any(p => p.id == kp.idPredmeta &&
-                                                           p.naziv.ToLower().Contains(q))))
+                .Where(u => EF.Functions.Like(u.Ime, pattern, "\\") ||
+            EF.Functions.Like(u.Prezime, pattern, "\\") ||
+            _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
+                _context.Predmet.Any(p => p.id == kp.idPredmeta &&
+                    EF.Functions.Like(p.naziv, pattern, "\\"))))
                 .Where(u => minCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu >= minCijena))
                 .Where(u => maxCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu <= maxCijena))
                 .Where(u => minRejting == null || (u.ProsjecnaOcjena != null && u.ProsjecnaOcjena >= minRejting))
