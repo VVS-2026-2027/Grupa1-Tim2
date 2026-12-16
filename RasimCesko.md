@@ -64,27 +64,51 @@ Metoda je imala dovoljnu kompleksnost, ali nije imala algoritam preračunavanja 
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
+Svi testovi su u `UnitTestiranje-EarnLearn/Earn&Learn.Tests/VerifikujTutoraWhiteBoxTests.cs`. Prije svakog testa u komentaru je navedena white-box tehnika i specifičan slučaj.
+
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
-| :--- | :---: | :--- | :---: |
-| **Statement coverage** | `[Da/Ne]` | `[npr. /]` |  
-| **Branch (Decision) coverage** | `[Da/Ne]` | `[npr. /]` |  |
-| **Condition coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **MCDC coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Loop coverage** | `[Da/Ne]` | `[npr. Nema petlji]` | |
-| **Data flow coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Path coverage** | `[Da/Ne]` | `[npr. Beskonačan broj puteva zbog petlje]` |  |
+| :--- | :---: | :--- | :--- |
+| **Statement coverage** | Da | / | `P1_TutorNePostoji_VracaNotFound`, `P4_JsonNull_PostavljaSeNaPrazanNiz`, `P9_JedanPostojeciPredmetUListi_PreskacaGa`, `P11_PostojeciPojedinacniPredmet_PreskacaGa`, `P12_NoviPredmetUListiINoviPojedinacni_DodajeOba` |
+| **Branch (Decision) coverage** | Da | / | `P1` – `P12` (svih 12 testova zajedno pokriva sve 32 grane grafa) |
+| **Condition coverage** | Da | / | `P1`, `P2`, `P3`, `P5` te četiri `MCDC_*` testa za uslove u lambda izrazima |
+| **MCDC coverage** | Da | / | `P1`, `P2`, `P3`, `P5`, `P8` (uslovi `\|\|` i `&&` u if-ovima) te `MCDC_ListaPredmetPostojiKodDrugogKorisnika_*`, `MCDC_ListaTutorImaDrugiPredmet_*`, `MCDC_PojedinacniPredmetPostojiKodDrugogKorisnika_*`, `MCDC_PojedinacniTutorImaDrugiPredmet_*` |
+| **Loop coverage** | Da | / | 0 iteracija: `P7_JsonPraznaListaSaRazmakom_PetljaNulaIteracija`; 1 iteracija: `P8_JedanNoviPredmetUListi_DodajeGa`; više iteracija: `Loop_ViseIteracijaMijesano_DodajeNoveIPreskaceStare` |
+| **Data flow coverage** | Da | / | `DataFlow_ProcenatSeCjelobrojnoZaokruzuje`, `P8`, `P9`, `P12`, `Loop_ViseIteracijaMijesano_*` (parovi def-use za `dodano`, `preskoceno`, `ukupno`, `procenat`, `poruka`) |
+| **Path coverage** | Da (djelimično) | Svih putanja ima beskonačno mnogo zbog `foreach` petlje, pa je pokriven bazni skup od 12 linearno nezavisnih putanja (V(G) = 12) | `P1` – `P12` |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
+U nazivima metoda izostavljen je prefiks `VerifikujTutora_`.
+
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `NazivTesta_1` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 4 -> 8]` |
-| **TC-02** | `NazivTesta_2` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 3 -> 5 -> 8]` |
-| **TC-03** | `[...]` | `[...]` | `[...]` | `[...]` |
+| **TC-01** | `P1_TutorNePostoji_VracaNotFound` | `FindByIdAsync` vraća `null` | `NotFoundResult`, `UpdateAsync` se ne poziva | 1-3-22 |
+| **TC-02** | `P2_KorisnikNijeTutor_VracaNotFound` | korisnik uloge Student | `NotFoundResult`, korisnik nije izmijenjen | 1-2-3-22 |
+| **TC-03** | `P3_JsonPrazanNiz_VerifikujeBezDodavanja` | JSON `"[]"`, bez pojedinačnog predmeta | verifikovan, poruka bez statistike, 0 veza u bazi | 1-2-4-6-7-14-19-21-22 |
+| **TC-04** | `P4_JsonNull_PostavljaSeNaPrazanNiz` | JSON `null` | JSON postaje `"[]"`, verifikovan, 0 veza | 1-2-4-5-6-7-14-19-21-22 |
+| **TC-05** | `P5_JsonPrazanString_PreskacePetljuINeMijenjaJson` | JSON `""` | verifikovan, JSON ostaje `""`, 0 veza | 1-2-4-6-14-19-21-22 |
+| **TC-06** | `P6_JsonTekstNull_IdsJeNullIResetujeJson` | JSON `"null"` | `ids == null`, JSON postaje `"[]"`, 0 veza | 1-2-4-6-7-8-13-14-19-21-22 |
+| **TC-07** | `P7_JsonPraznaListaSaRazmakom_PetljaNulaIteracija` | JSON `"[ ]"` | petlja 0 puta, JSON `"[]"`, 0 veza | 1-2-4-6-7-8-9-13-14-19-21-22 |
+| **TC-08** | `P8_JedanNoviPredmetUListi_DodajeGa` | JSON `"[1]"`, tutor nema predmet 1 | veza dodana, poruka `Dodano predmeta: 1 od 1 (100%).` | 1-2-4-6-7-8-9-10-11-9-13-14-19-20-21-22 |
+| **TC-09** | `P9_JedanPostojeciPredmetUListi_PreskacaGa` | JSON `"[1]"`, tutor već ima predmet 1 | bez duplikata, poruka `0 od 1 (0%)` | 1-2-4-6-7-8-9-10-12-9-13-14-19-20-21-22 |
+| **TC-10** | `P10_NoviPojedinacniPredmet_DodajeGaIBriseOznaku` | JSON `"[]"`, `PredmetNaCekanjaId = 5` | veza dodana, `PredmetNaCekanjaId == null`, `1 od 1 (100%)` | 1-2-4-6-7-14-15-16-18-19-20-21-22 |
+| **TC-11** | `P11_PostojeciPojedinacniPredmet_PreskacaGa` | `PredmetNaCekanjaId = 5`, tutor već ima 5 | bez duplikata, oznaka obrisana, `0 od 1 (0%)` | 1-2-4-6-7-14-15-17-18-19-20-21-22 |
+| **TC-12** | `P12_NoviPredmetUListiINoviPojedinacni_DodajeOba` | JSON `"[2]"`, `PredmetNaCekanjaId = 5` | 2 veze, `2 od 2 (100%)`, `UpdateAsync` jednom | 1-2-4-6-7-8-9-10-11-9-13-14-15-16-18-19-20-21-22 |
+| **TC-13** | `Loop_ViseIteracijaMijesano_DodajeNoveIPreskaceStare` | JSON `"[1,2,3]"`, tutor ima 1 | 3 veze, `2 od 3 (66%)` | petlja 9-10-(11/12) više puta |
+| **TC-14** | `DataFlow_ProcenatSeCjelobrojnoZaokruzuje` | JSON `"[1,2,3]"`, tutor ima 1 i 2 | `1 od 3 (33%)` (cjelobrojno dijeljenje) | 9-10-11, 9-10-12, 19-20 |
+| **TC-15** | `MCDC_ListaPredmetPostojiKodDrugogKorisnika_DodajeSeZaTutora` | veza (`drugi`, 1), JSON `"[1]"` | predmet se dodaje tutoru (lambda: A=F, B=T) | 10 → 11 |
+| **TC-16** | `MCDC_ListaTutorImaDrugiPredmet_DodajeSeTrazeni` | veza (`t1`, 2), JSON `"[1]"` | predmet 1 se dodaje (lambda: A=T, B=F) | 10 → 11 |
+| **TC-17** | `MCDC_PojedinacniPredmetPostojiKodDrugogKorisnika_DodajeSeZaTutora` | veza (`drugi`, 5), `PredmetNaCekanjaId = 5` | predmet se dodaje tutoru (lambda: A=F, B=T) | 15 → 16 |
+| **TC-18** | `MCDC_PojedinacniTutorImaDrugiPredmet_DodajeSeTrazeni` | veza (`t1`, 6), `PredmetNaCekanjaId = 5` | predmet 5 se dodaje (lambda: A=T, B=F) | 15 → 16 |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
+
+  ![Test Runner](dodatak_izvjestaju/rasim_cesko/test_runner.png)
+
+  ![Code Coverage](dodatak_izvjestaju/rasim_cesko/code_coverage.png)
+
+  Svih 18 testova iz `VerifikujTutoraWhiteBoxTests` prolazi (ukupno 810 testova u projektu, 0 neuspjelih). Code Coverage pokrenut samo nad ovom klasom pokazuje 100% pokrivenost linija metode `VerifikujTutora`.
 
 ---
 
