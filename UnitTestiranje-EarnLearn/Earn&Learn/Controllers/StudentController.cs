@@ -169,10 +169,10 @@ namespace Earn_Learn.Controllers
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> PretraziTutore(
-            string query,
-            double? minCijena = null,
-            double? maxCijena = null,
-            double? minRejting = null)
+     string query,
+     double? minCijena = null,
+     double? maxCijena = null,
+     double? minRejting = null)
         {
             if (string.IsNullOrWhiteSpace(query))
                 return Json(new List<object>());
@@ -210,21 +210,9 @@ namespace Earn_Learn.Controllers
 
             foreach (var t in tutori)
                 t.Rang = (t.ProsjecnaOcjena * 0.7) + (t.BrojOdrzanihCasova * 0.3);
-
-            int n = tutori.Count;
-
-            for (int i = 0; i < n - 1; i++)
-            {
-                for (int j = 0; j < n - i - 1; j++)
-                {
-                    if (tutori[j].Rang < tutori[j + 1].Rang)
-                    {
-                        var temp = tutori[j];
-                        tutori[j] = tutori[j + 1];
-                        tutori[j + 1] = temp;
-                    }
-                }
-            }
+            tutori = tutori
+                .OrderByDescending(t => t.Rang)
+                .ToList();
 
             var rezultati = tutori.Take(5).Select(t => new
             {
@@ -237,7 +225,6 @@ namespace Earn_Learn.Controllers
             });
 
             stopwatch.Stop();
-
             long memorijaPoslije = GC.GetTotalAllocatedBytes();
 
             Debug.WriteLine($"Vrijeme: {stopwatch.Elapsed.TotalMilliseconds} ms");
