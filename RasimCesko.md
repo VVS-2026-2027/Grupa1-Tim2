@@ -149,7 +149,7 @@ Napomena: mjerenje je rađeno nad EF Core InMemory providerom, pa su apsolutna v
 
  **Finalni Git commit hash (nakon refaktoringa):** `7d687ff`
 
-Refaktoring je urađen nad finalnom verzijom iz tuninga (`VerifikujTutora3`) u novu metodu `VerifikujTutora4`, a stare verzije su ostavljene netaknute radi poređenja. Radilo se u malim koracima uz commit prije početka, a regresija je provjerena (slajd "Refactoring Safely": retest) testom pariteta `Tuning_SveVerzijeDajuIdenticanRezultatKaoOriginal`, proširenim na `VerifikujTutora4` (15 scenarija). Svih 812 testova prolazi.
+Refaktoring je urađen nad finalnom verzijom iz tuninga (`VerifikujTutora3`) u novu metodu `VerifikujTutora4`, a stare verzije su ostavljene netaknute radi poređenja. Prije refaktoringa je stanje commitovano (`3ca0f04`), a stare verzije su ostavljene netaknute kao tačka povratka; a regresija je provjerena (slajd "Refactoring Safely": retest) testom pariteta `Tuning_SveVerzijeDajuIdenticanRezultatKaoOriginal`, proširenim na `VerifikujTutora4` (15 scenarija). Svih 812 testova prolazi.
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
@@ -161,7 +161,7 @@ Stavke su numerisane redoslijedom kojim se pojavljuju u checklisti "Summary of R
 | **2.** | Rename a variable with a clearer or more informative name | Data Level, stavka 2 | `ids` je postao `predmetiNaCekanju`, a `predmetId` je postao `idPredmeta`. |
 | **3.** | Replace an expression with a routine | Data Level, stavka 4 | Duplirani blok "dodaj ili preskoči" iz liste i iz pojedinačnog predmeta sveden na jednu metodu `DodajAkoNePostoji`. |
 | **4.** | Move a complex boolean expression into a well-named boolean function | Statement Level, stavka 2 | Uslovi izdvojeni u `JeTutor(...)` i `ImaListuPredmetaNaCekanju(...)`. |
-| **5.** | Return as soon as you know the answer instead of assigning a return value within nested if-then-else statements | Statement Level, stavka 5 | Duboko ugniježđeni `if` zamijenjen guard klauzulama s ranim povratkom (`NotFound`). |
+| **5.** | Return as soon as you know the answer instead of assigning a return value within nested if-then-else statements | Statement Level, stavka 5 | Ugniježđeni `if` blokovi i `else` grane zamijenjeni ranim izlazom: guard klauzule `return` u `ObradiListuPredmetaNaCekanju` i `ObradiPojedinacniPredmetNaCekanju` te `return` umjesto `else` u `DodajAkoNePostoji`. |
 | **6.** | Extract a routine | Routine Level, stavka 1 | Izdvojene `ObradiListuPredmetaNaCekanju`, `ObradiPojedinacniPredmetNaCekanju` i `NapraviPorukuUspjeha`. |
 | **7.** | Convert a long routine to a class | Routine Level, stavka 3 | Stanje i pravilo dodavanja (`Dodano`, `Preskoceno`, `NoveVeze`, `DodajAkoNePostoji`) prešli u privatnu klasu `ObradaPredmeta`. |
 
