@@ -147,7 +147,7 @@ Napomena: mjerenje je rađeno nad EF Core InMemory providerom, pa su apsolutna v
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `HASH_REFAKTORING`
+ **Finalni Git commit hash (nakon refaktoringa):** `7d687ff`
 
 Refaktoring je urađen nad finalnom verzijom iz tuninga (`VerifikujTutora3`) u novu metodu `VerifikujTutora4`, a stare verzije su ostavljene netaknute radi poređenja. Radilo se u malim koracima uz commit prije početka, a regresija je provjerena (slajd "Refactoring Safely": retest) testom pariteta `Tuning_SveVerzijeDajuIdenticanRezultatKaoOriginal`, proširenim na `VerifikujTutora4` (15 scenarija). Svih 812 testova prolazi.
 
