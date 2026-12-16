@@ -114,21 +114,34 @@ U nazivima metoda izostavljen je prefiks `VerifikujTutora_`.
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
-
+ **Alat korišten za mjerenje:** `Stopwatch.GetTimestamp()` za vrijeme i `GC.GetTotalAllocatedBytes(precise: true)` za alociranu memoriju, u Release konfiguraciji. Test `VerifikujTutoraTuningTests.Benchmark_VerifikujTutora_VrijemeIMemorija`: 300 mjerenja uz 30 zagrijavanja, scenarij s 200 predmeta u listi (tutor već ima 100), 500 veza drugih korisnika u bazi i jedan pojedinačni predmet. Priprema baze nije uključena u mjerenje, a verzije se izvršavaju naizmjenično u svakoj iteraciji. Ispravnost tuninga provjerava test `Tuning_SveVerzijeDajuIdenticanRezultatKaoOriginal` (15 scenarija, sve verzije daju isti rezultat kao original).
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
+Vrijeme je srednja vrijednost (u zagradi medijan). Metode su `VerifikujTutora`, `VerifikujTutora1`, `VerifikujTutora2` i `VerifikujTutora3`.
+
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `d6b80a5` | Početno stanje metode (`AnyAsync` upit za svaki predmet u petlji) | 23.750 ms (18.439) | 8108.7 KB | 13 | 42 |
+| **1. Eliminacija upita u petlji (HashSet)** | `15c7ac2` | Postojeći predmeti tutora učitavaju se jednim upitom u `HashSet`, a u petlji se koristi `Contains`. | 1.189 ms (0.650) | 364.4 KB | 11 | 44 |
+| **2. Projekcija i AsNoTracking** | `59eb063` | Učitava se samo kolona `idPredmeta` bez praćenja entiteta u change trackeru. | 0.922 ms (0.521) | 281.1 KB | 11 | 44 |
+| **3. AddRange i lokalne varijable** | `a099ad5` | Invarijante petlje izdvojene u lokalne varijable, a nove veze dodaju se jednim `AddRange`. | 0.861 ms (0.548) | 280.2 KB | 12 | 42 |
+
+* **Screenshot rezultata mjerenja:**
+
+  ![Rezultati mjerenja](dodatak_izvjestaju/rasim_cesko/benchmark_rezultati.png)
+* **Screenshot Code Metrics nakon tuninga (sve četiri verzije):**
+
+  ![Code Metrics nakon tuninga](dodatak_izvjestaju/rasim_cesko/metrike_tuning.png)
+* **Screenshot testova (uključujući test pariteta):**
+
+  ![Test Runner nakon tuninga](dodatak_izvjestaju/rasim_cesko/test_runner_tuning.png)
+
+Napomena: mjerenje je rađeno nad EF Core InMemory providerom, pa su apsolutna vremena manja nego nad stvarnom bazom, gdje bi svaki upit u petlji bio skuplji i dobitak tehnike 1 još veći.
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `6d2fab8`
+ **Kratka analiza (maksimalno 4 rečenice):** Tehnika 1 uklanja 200 upita u petlji i ubrzava metodu oko 20 puta (23.75 na 1.19 ms) uz oko 22 puta manju alokaciju (8109 na 364 KB), a V(G) pada s 13 na 11 jer nestaju dva `&&` iz lambdi, pa MI raste s 42 na 44. Tehnika 2 daje dodatnih oko 23% manje vremena i memorije (0.92 ms, 281 KB) uz nepromijenjene V(G) i MI, jer mijenja samo upit u pomoćnoj metodi. Tehnika 3 nema mjerljiv efekat (srednje vrijeme 0.861 naspram 0.922 ms, ali medijan 0.548 naspram 0.521 ms, memorija 280.2 naspram 281.1 KB, što je u okviru šuma), a dodatni `if (noveVeze.Count > 0)` diže V(G) na 12 i spušta MI na 42. Najveći dobitak dolazi od algoritamske promjene (N+1 upiti), dok mikro-optimizacije koštaju čitljivosti, što se ispravlja u refaktoringu.
 
 ---
 
