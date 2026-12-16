@@ -166,13 +166,14 @@ namespace Earn_Learn.Controllers
             TempData["Uspjeh"] = "Termin je uspješno otkazan. Novac je vraćen na vaš račun.";
             return RedirectToAction("MojiCasovi");
         }
+
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> PretraziTutore(
-     string query,
-     double? minCijena = null,
-     double? maxCijena = null,
-     double? minRejting = null)
+            string query,
+            double? minCijena = null,
+            double? maxCijena = null,
+            double? minRejting = null)
         {
             if (string.IsNullOrWhiteSpace(query))
                 return Json(new List<object>());
@@ -192,6 +193,10 @@ namespace Earn_Learn.Controllers
                 .Where(u => minCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu >= minCijena))
                 .Where(u => maxCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu <= maxCijena))
                 .Where(u => minRejting == null || (u.ProsjecnaOcjena != null && u.ProsjecnaOcjena >= minRejting))
+                .OrderByDescending(u =>
+                    ((u.ProsjecnaOcjena ?? 0) * 0.7) +
+                    ((u.BrojOdrzanihCasova ?? 0) * 0.3))
+                .Take(20)
                 .Select(u => new TutorSearchDto
                 {
                     Id = u.Id,
@@ -200,19 +205,17 @@ namespace Earn_Learn.Controllers
                     ProsjecnaOcjena = u.ProsjecnaOcjena ?? 0,
                     CijenaPoSatu = u.CijenaPoSatu ?? 0,
                     BrojOdrzanihCasova = u.BrojOdrzanihCasova ?? 0,
+                    Rang = ((u.ProsjecnaOcjena ?? 0) * 0.7) +
+                           ((u.BrojOdrzanihCasova ?? 0) * 0.3),
                     Predmeti = _context.KorisnikPredmet
                         .Where(kp => kp.idKorisnika == u.Id)
-                        .Join(_context.Predmet, kp => kp.idPredmeta, p => p.id, (kp, p) => p.naziv)
+                        .Join(_context.Predmet,
+                            kp => kp.idPredmeta,
+                            p => p.id,
+                            (kp, p) => p.naziv)
                         .ToList()
                 })
-                .Take(20)
                 .ToListAsync();
-
-            foreach (var t in tutori)
-                t.Rang = (t.ProsjecnaOcjena * 0.7) + (t.BrojOdrzanihCasova * 0.3);
-            tutori = tutori
-                .OrderByDescending(t => t.Rang)
-                .ToList();
 
             var rezultati = tutori.Take(5).Select(t => new
             {
@@ -232,6 +235,7 @@ namespace Earn_Learn.Controllers
 
             return Json(rezultati);
         }
+
 
         [Authorize]
         public async Task<IActionResult> Novcanik()
