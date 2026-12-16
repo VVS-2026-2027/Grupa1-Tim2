@@ -183,8 +183,11 @@ namespace Earn_Learn.Controllers
             if (tutor == null || tutor.Uloga != Uloga.Tutor)
                 return NotFound();
 
+            int dodano = 0;
+            int preskoceno = 0;
+
             tutor.VerifikovanTutor = true;
-            tutor.PredmetiNaCekanjuJson ??= "[]"; // ← FIX
+            tutor.PredmetiNaCekanjuJson ??= "[]";
 
             if (!string.IsNullOrEmpty(tutor.PredmetiNaCekanjuJson) && tutor.PredmetiNaCekanjuJson != "[]")
             {
@@ -202,6 +205,11 @@ namespace Earn_Learn.Controllers
                                 idKorisnika = tutor.Id,
                                 idPredmeta = predmetId
                             });
+                            dodano++;
+                        }
+                        else
+                        {
+                            preskoceno++;
                         }
                     }
                 }
@@ -220,6 +228,11 @@ namespace Earn_Learn.Controllers
                         idKorisnika = tutor.Id,
                         idPredmeta = tutor.PredmetNaCekanjaId.Value
                     });
+                    dodano++;
+                }
+                else
+                {
+                    preskoceno++;
                 }
                 tutor.PredmetNaCekanjaId = null;
             }
@@ -227,7 +240,15 @@ namespace Earn_Learn.Controllers
             await _userManager.UpdateAsync(tutor);
             await _context.SaveChangesAsync();
 
-            TempData["Uspjeh"] = $"Tutor {tutor.Ime} {tutor.Prezime} je uspješno verifikovan.";
+            var poruka = $"Tutor {tutor.Ime} {tutor.Prezime} je uspješno verifikovan.";
+            int ukupno = dodano + preskoceno;
+            if (ukupno > 0)
+            {
+                int procenat = dodano * 100 / ukupno;
+                poruka += $" Dodano predmeta: {dodano} od {ukupno} ({procenat}%).";
+            }
+            TempData["Uspjeh"] = poruka;
+
             return RedirectToAction(nameof(ZahtjeviZaVerifikaciju));
         }
 
