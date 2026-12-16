@@ -337,6 +337,93 @@ namespace Earn_Learn.Controllers
             return veze.Select(kp => kp.idPredmeta).ToHashSet();
         }
 
+        // ---------- Code tuning, tehnika 2 ----------
+        // Tehnika 2: smanjenje količine učitanih podataka. Umjesto cijelih entiteta (praćenih u
+        // change trackeru) učitava se samo kolona idPredmeta uz AsNoTracking.
+        [NonAction]
+        public async Task<IActionResult> VerifikujTutora2(string id)
+        {
+            var tutor = await _userManager.FindByIdAsync(id);
+            if (tutor == null || tutor.Uloga != Uloga.Tutor)
+                return NotFound();
+
+            int dodano = 0;
+            int preskoceno = 0;
+
+            tutor.VerifikovanTutor = true;
+            tutor.PredmetiNaCekanjuJson ??= "[]";
+            HashSet<int>? postojeci = null;
+
+            if (!string.IsNullOrEmpty(tutor.PredmetiNaCekanjuJson) && tutor.PredmetiNaCekanjuJson != "[]")
+            {
+                var ids = System.Text.Json.JsonSerializer.Deserialize<List<int>>(tutor.PredmetiNaCekanjuJson);
+                if (ids != null)
+                {
+                    foreach (var predmetId in ids)
+                    {
+                        postojeci ??= await UcitajPostojecePredmete2(tutor.Id);
+                        if (!postojeci.Contains(predmetId))
+                        {
+                            _context.KorisnikPredmet.Add(new KorisnikPredmet
+                            {
+                                idKorisnika = tutor.Id,
+                                idPredmeta = predmetId
+                            });
+                            dodano++;
+                        }
+                        else
+                        {
+                            preskoceno++;
+                        }
+                    }
+                }
+                tutor.PredmetiNaCekanjuJson = "[]";
+            }
+
+            if (tutor.PredmetNaCekanjaId.HasValue)
+            {
+                postojeci ??= await UcitajPostojecePredmete2(tutor.Id);
+                if (!postojeci.Contains(tutor.PredmetNaCekanjaId.Value))
+                {
+                    _context.KorisnikPredmet.Add(new KorisnikPredmet
+                    {
+                        idKorisnika = tutor.Id,
+                        idPredmeta = tutor.PredmetNaCekanjaId.Value
+                    });
+                    dodano++;
+                }
+                else
+                {
+                    preskoceno++;
+                }
+                tutor.PredmetNaCekanjaId = null;
+            }
+
+            await _userManager.UpdateAsync(tutor);
+            await _context.SaveChangesAsync();
+
+            var poruka = $"Tutor {tutor.Ime} {tutor.Prezime} je uspješno verifikovan.";
+            int ukupno = dodano + preskoceno;
+            if (ukupno > 0)
+            {
+                int procenat = dodano * 100 / ukupno;
+                poruka += $" Dodano predmeta: {dodano} od {ukupno} ({procenat}%).";
+            }
+            TempData["Uspjeh"] = poruka;
+
+            return RedirectToAction(nameof(ZahtjeviZaVerifikaciju));
+        }
+
+        private async Task<HashSet<int>> UcitajPostojecePredmete2(string idTutora)
+        {
+            var predmeti = await _context.KorisnikPredmet
+                .AsNoTracking()
+                .Where(kp => kp.idKorisnika == idTutora)
+                .Select(kp => kp.idPredmeta)
+                .ToListAsync();
+            return predmeti.ToHashSet();
+        }
+
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
