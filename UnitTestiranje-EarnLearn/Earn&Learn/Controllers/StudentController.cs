@@ -257,7 +257,7 @@ namespace Earn_Learn.Controllers
             return View(transakcije);
         }
 
-        [AllowAnonymous ]
+        [AllowAnonymous]
         public async Task<IActionResult> RezervisiTermin(int id)
         {
             var student = await _userManager.GetUserAsync(User);
@@ -282,7 +282,7 @@ namespace Earn_Learn.Controllers
 
         [HttpPost]
         [AllowAnonymous]
-        
+
         public async Task<IActionResult> RezervisiTermin(int id, Earn_Learn.Enums.TipInstrukcija tipInstrukcija)
         {
             // Čitaj svježe iz baze — UserManager cache može imati staro stanje računa
@@ -366,6 +366,301 @@ namespace Earn_Learn.Controllers
 
             ViewBag.Tutor = tutor;
             ViewBag.TerminPredmeti = terminPredmeti;
+            return View(termini);
+        }
+
+        // =====================================================================
+        // CODE TUNING za StudentController.OdaberiTermin
+        // Zalijepiti unutar klase StudentController (ispod originalne metode OdaberiTermin).
+        // Originalna metoda OdaberiTermin ostaje NEPROMIJENJENA i služi kao osnova za poređenje.
+        // [NonAction] sprečava da pomoćne verzije postanu dostupne kao web akcije.
+        // =====================================================================
+
+        [NonAction]
+        public async Task<IActionResult> OdaberiTermin2(string tutorId)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null || (student.Uloga != Uloga.Student && student.Uloga != Uloga.Tutor))
+                return View("PristupOdbijen");
+
+            var tutor = await _context.Users.FindAsync(tutorId);
+            if (tutor == null || tutor.Uloga != Uloga.Tutor)
+                return NotFound();
+
+            var termini = await _context.Termin
+                .Where(t => t.idTutora == tutorId
+                         && t.status == StatusTermina.Slobodan
+                         && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .ToListAsync();
+
+            // TEHNIKA 1 - izmještanje rada iz petlje (batching): umjesto jednog upita po terminu,
+            // svi potrebni predmeti se učitaju jednim upitom prije petlje.
+            var idPredmeta = termini
+                .Where(t => t.idPredmeta.HasValue)
+                .Select(t => t.idPredmeta!.Value)
+                .Distinct()
+                .ToList();
+
+            var predmeti = await _context.Predmet
+                .Where(x => idPredmeta.Contains(x.id))
+                .ToDictionaryAsync(x => x.id);
+
+            var terminPredmeti = new Dictionary<int, string>();
+            foreach (var t in termini)
+            {
+                if (t.idPredmeta.HasValue)
+                {
+                    predmeti.TryGetValue(t.idPredmeta.Value, out var predmet);
+                    terminPredmeti[t.id] = predmet?.naziv ?? "—";
+                }
+            }
+
+            ViewBag.Tutor = tutor;
+            ViewBag.TerminPredmeti = terminPredmeti;
+            return View(termini);
+        }
+
+        [NonAction]
+        public async Task<IActionResult> OdaberiTermin3(string tutorId)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null || (student.Uloga != Uloga.Student && student.Uloga != Uloga.Tutor))
+                return View("PristupOdbijen");
+
+            var tutor = await _context.Users.FindAsync(tutorId);
+            if (tutor == null || tutor.Uloga != Uloga.Tutor)
+                return NotFound();
+
+            // TEHNIKA 2 - isključivanje praćenja promjena (AsNoTracking): podaci se samo čitaju,
+            // pa EF ne mora graditi identity map i snapshote entiteta.
+            var termini = await _context.Termin
+                .AsNoTracking()
+                .Where(t => t.idTutora == tutorId
+                         && t.status == StatusTermina.Slobodan
+                         && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .ToListAsync();
+
+            // TEHNIKA 1 (iz verzije 2) - svi potrebni predmeti se učitavaju jednim upitom prije petlje.
+            var idPredmeta = termini
+                .Where(t => t.idPredmeta.HasValue)
+                .Select(t => t.idPredmeta!.Value)
+                .Distinct()
+                .ToList();
+
+            var predmeti = await _context.Predmet
+                .AsNoTracking()
+                .Where(x => idPredmeta.Contains(x.id))
+                .ToDictionaryAsync(x => x.id);
+
+            var terminPredmeti = new Dictionary<int, string>();
+            foreach (var t in termini)
+            {
+                if (t.idPredmeta.HasValue)
+                {
+                    predmeti.TryGetValue(t.idPredmeta.Value, out var predmet);
+                    terminPredmeti[t.id] = predmet?.naziv ?? "—";
+                }
+            }
+
+            ViewBag.Tutor = tutor;
+            ViewBag.TerminPredmeti = terminPredmeti;
+            return View(termini);
+        }
+
+        [NonAction]
+        public async Task<IActionResult> OdaberiTermin4(string tutorId)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null || (student.Uloga != Uloga.Student && student.Uloga != Uloga.Tutor))
+                return View("PristupOdbijen");
+
+            var tutor = await _context.Users.FindAsync(tutorId);
+            if (tutor == null || tutor.Uloga != Uloga.Tutor)
+                return NotFound();
+
+            var termini = await _context.Termin
+                .AsNoTracking()
+                .Where(t => t.idTutora == tutorId
+                         && t.status == StatusTermina.Slobodan
+                         && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .ToListAsync();
+
+            // TEHNIKA 1 (iz verzije 2) - svi potrebni predmeti se učitavaju jednim upitom prije petlje.
+            var idPredmeta = termini
+                .Where(t => t.idPredmeta.HasValue)
+                .Select(t => t.idPredmeta!.Value)
+                .Distinct()
+                .ToList();
+
+            // TEHNIKA 3 - projekcija: iz baze se učitavaju samo id i naziv predmeta (ne cijeli entiteti),
+            // a rezultat se odmah gradi kao rječnik id -> naziv.
+            var nazivi = await _context.Predmet
+                .AsNoTracking()
+                .Where(x => idPredmeta.Contains(x.id))
+                .Select(x => new { x.id, x.naziv })
+                .ToDictionaryAsync(x => x.id, x => x.naziv);
+
+            var terminPredmeti = new Dictionary<int, string>();
+            foreach (var t in termini)
+            {
+                if (t.idPredmeta.HasValue)
+                {
+                    terminPredmeti[t.id] = nazivi.TryGetValue(t.idPredmeta.Value, out var naziv) ? naziv : "—";
+                }
+            }
+
+            ViewBag.Tutor = tutor;
+            ViewBag.TerminPredmeti = terminPredmeti;
+            return View(termini);
+        }
+
+        // ---------- REFAKTORING, iteracija 1: OdaberiTermin5 ----------
+        // Replace a magic number with a named constant + Move a complex boolean expression into a well-named boolean function
+
+        private const string PogledPristupOdbijen = "PristupOdbijen";
+        private const string NepoznatNazivPredmeta = "—";
+
+        private static bool ImaPristup(Korisnik? korisnik) =>
+            korisnik != null && (korisnik.Uloga == Uloga.Student || korisnik.Uloga == Uloga.Tutor);
+
+        private static bool JeTutor(Korisnik? korisnik) =>
+            korisnik != null && korisnik.Uloga == Uloga.Tutor;
+
+        [NonAction]
+        public async Task<IActionResult> OdaberiTermin5(string tutorId)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (!ImaPristup(student))
+                return View(PogledPristupOdbijen);
+
+            var tutor = await _context.Users.FindAsync(tutorId);
+            if (!JeTutor(tutor))
+                return NotFound();
+
+            var termini = await _context.Termin
+                .AsNoTracking()
+                .Where(t => t.idTutora == tutorId
+                         && t.status == StatusTermina.Slobodan
+                         && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .ToListAsync();
+
+            var idPredmeta = termini
+                .Where(t => t.idPredmeta.HasValue)
+                .Select(t => t.idPredmeta!.Value)
+                .Distinct()
+                .ToList();
+
+            var predmeti = await _context.Predmet
+                .AsNoTracking()
+                .Where(x => idPredmeta.Contains(x.id))
+                .ToDictionaryAsync(x => x.id);
+
+            var terminPredmeti = new Dictionary<int, string>();
+            foreach (var t in termini)
+            {
+                if (t.idPredmeta.HasValue)
+                {
+                    predmeti.TryGetValue(t.idPredmeta.Value, out var predmet);
+                    terminPredmeti[t.id] = predmet?.naziv ?? NepoznatNazivPredmeta;
+                }
+            }
+
+            ViewBag.Tutor = tutor;
+            ViewBag.TerminPredmeti = terminPredmeti;
+            return View(termini);
+        }
+
+        // ---------- REFAKTORING, iteracija 2: OdaberiTermin6 ----------
+        // Extract a routine: učitavanje termina i predmeta u zasebne metode (+ Rename a variable: x -> p)
+
+        private async Task<List<Termin>> UcitajSlobodneTermineAsync(string tutorId)
+        {
+            return await _context.Termin
+                .AsNoTracking()
+                .Where(t => t.idTutora == tutorId
+                         && t.status == StatusTermina.Slobodan
+                         && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .ToListAsync();
+        }
+
+        private async Task<Dictionary<int, Predmet>> UcitajPredmetePoIdAsync(List<Termin> termini)
+        {
+            var idPredmeta = termini
+                .Where(t => t.idPredmeta.HasValue)
+                .Select(t => t.idPredmeta!.Value)
+                .Distinct()
+                .ToList();
+
+            return await _context.Predmet
+                .AsNoTracking()
+                .Where(p => idPredmeta.Contains(p.id))
+                .ToDictionaryAsync(p => p.id);
+        }
+
+        [NonAction]
+        public async Task<IActionResult> OdaberiTermin6(string tutorId)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (!ImaPristup(student))
+                return View(PogledPristupOdbijen);
+
+            var tutor = await _context.Users.FindAsync(tutorId);
+            if (!JeTutor(tutor))
+                return NotFound();
+
+            var termini = await UcitajSlobodneTermineAsync(tutorId);
+            var predmeti = await UcitajPredmetePoIdAsync(termini);
+
+            var terminPredmeti = new Dictionary<int, string>();
+            foreach (var t in termini)
+            {
+                if (t.idPredmeta.HasValue)
+                {
+                    predmeti.TryGetValue(t.idPredmeta.Value, out var predmet);
+                    terminPredmeti[t.id] = predmet?.naziv ?? NepoznatNazivPredmeta;
+                }
+            }
+
+            ViewBag.Tutor = tutor;
+            ViewBag.TerminPredmeti = terminPredmeti;
+            return View(termini);
+        }
+
+        // ---------- REFAKTORING, iteracija 3: OdaberiTermin7 ----------
+        // Extract a routine + Substitute a simple algorithm for a complex algorithm + Replace an expression with a routine (građenje rječnika naziva)
+
+        private static string NazivPredmeta(Dictionary<int, Predmet> predmeti, int idPredmeta) =>
+            predmeti.TryGetValue(idPredmeta, out var predmet) ? predmet.naziv : NepoznatNazivPredmeta;
+
+        private static Dictionary<int, string> NapraviRjecnikNaziva(
+            List<Termin> termini, Dictionary<int, Predmet> predmeti)
+        {
+            return termini
+                .Where(t => t.idPredmeta.HasValue)
+                .ToDictionary(t => t.id, t => NazivPredmeta(predmeti, t.idPredmeta!.Value));
+        }
+
+        [NonAction]
+        public async Task<IActionResult> OdaberiTermin7(string tutorId)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (!ImaPristup(student))
+                return View(PogledPristupOdbijen);
+
+            var tutor = await _context.Users.FindAsync(tutorId);
+            if (!JeTutor(tutor))
+                return NotFound();
+
+            var termini = await UcitajSlobodneTermineAsync(tutorId);
+            var predmeti = await UcitajPredmetePoIdAsync(termini);
+
+            ViewBag.Tutor = tutor;
+            ViewBag.TerminPredmeti = NapraviRjecnikNaziva(termini, predmeti);
             return View(termini);
         }
 
