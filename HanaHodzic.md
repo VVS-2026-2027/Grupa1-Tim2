@@ -32,9 +32,9 @@ Ručni proračun, na tri načina:
 
 ### 1.2. Kontrolni graf i Code Metrics
 
-* **Kontrolni graf (CFG):** žuti čvorovi su odluke, T = tačno, N = netačno. Crvena isprekidana grana 19 → 21 nije izvodiva.
+* **Rukom nacrtan kontrolni graf (CFG):** rombovi su odluke, krugovi su naredbe, T = tačno, F = netačno. Grana 19 → 21 postoji u kodu, ali nije izvodiva (vidi putanju P9).
 
-  ![Kontrolni graf](dodatak_izvjestaju/HanaHodzic/cfg.png)
+  ![Kontrolni graf](dodatak_izvjestaju/HanaHodzic/cfg.jpg)
 
 * **Značenje čvorova** (linije se odnose na `TutorController.cs`):
 
