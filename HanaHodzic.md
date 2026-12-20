@@ -152,17 +152,19 @@ Svaka verzija uključuje i sve prethodne izmjene.
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme, prosjek (medijan) | Alocirana memorija | SQL upita | McCabe ($V(G)$) | MI |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **0. Baseline** `Dashboard` | `3036170` | Početno stanje metode. | 5,935 ms (5,685) | 1495,4 KB | 23 | 18 | 41 |
-| **1. Uklanjanje nepotrebnog posla** `Dashboard1` | `9e7b7c0` | Uklonjeni upit `sviPredmeti`, čiji se rezultat ne koristi, i provjera uloge koja je uvijek tačna. | 5,830 ms (5,745) | 1413,4 KB | 22 | 17 | 42 |
-| **2. Spajanje petlji** `Dashboard2` | `8971907` | 12 prolaza kroz transakcije (po jedan za svaki mjesec) zamijenjeno je jednim. | 5,721 ms (5,663) | 1411,8 KB | 22 | 18 | 43 |
-| **3. Izmještanje upita iz petlje** `Dashboard3` | `531bfc9` | Predmeti i studenti se učitavaju prije petlje, po jednim upitom, a petlja ih traži u rječniku. | 4,594 ms (4,547) | 1235,2 KB | 4 | 18 | 39 |
-| **4. Manje podataka iz baze** `Dashboard4` | `19bb20e` | Čitaju se samo potrebne kolone (projekcija), a termini bez praćenja izmjena (`AsNoTracking`). | 2,554 ms (2,449) | 521,0 KB | 4 | 18 | 38 |
+| **0. Baseline** `Dashboard` | `3036170` | Početno stanje metode. | 6,148 ms (5,815) | 1494,2 KB | 23 | 18 | 41 |
+| **1. Uklanjanje nepotrebnog posla** `Dashboard1` | `9e7b7c0` | Uklonjeni upit `sviPredmeti`, čiji se rezultat ne koristi, i provjera uloge koja je uvijek tačna. | 5,983 ms (5,526) | 1412,1 KB | 22 | 17 | 42 |
+| **2. Spajanje petlji** `Dashboard2` | `8971907` | 12 prolaza kroz transakcije (po jedan za svaki mjesec) zamijenjeno je jednim. | 5,712 ms (5,312) | 1410,6 KB | 22 | 18 | 43 |
+| **3. Izmještanje upita iz petlje** `Dashboard3` | `531bfc9` | Predmeti i studenti se učitavaju prije petlje, po jednim upitom, a petlja ih traži u rječniku. | 4,902 ms (4,542) | 1235,2 KB | 4 | 18 | 39 |
+| **4. Manje podataka iz baze** `Dashboard4` | `19bb20e` | Čitaju se samo potrebne kolone (projekcija), a termini bez praćenja izmjena (`AsNoTracking`). | 2,536 ms (2,189) | 521,0 KB | 4 | 18 | 38 |
 
 * **Screenshot Code Metrics nakon tuninga** (redovi `Dashboard()` do `Dashboard4()`):
 
   ![Code Metrics](dodatak_izvjestaju/HanaHodzic/code_metrics.png)
 
-* **Ispis rezultata mjerenja:** [mjerenje.txt](dodatak_izvjestaju/HanaHodzic/mjerenje.txt)
+* **Screenshot rezultata mjerenja** (uključuje i verziju nakon refaktoringa):
+
+  ![Rezultati mjerenja](dodatak_izvjestaju/HanaHodzic/benchmark.png)
 
 Test `SveVerzije_VracajuIstiRezultatKaoOriginal` u 12 scenarija potvrđuje da sve verzije vraćaju isti rezultat kao original.
 
@@ -170,7 +172,7 @@ Test `SveVerzije_VracajuIstiRezultatKaoOriginal` u 12 scenarija potvrđuje da sv
 
 **Git commit hash sa implementiranim promjenama:** `fbdf300`
 
-**Kratka analiza (maksimalno 4 rečenice):** Ukupno je vrijeme smanjeno za 57% (5,935 na 2,554 ms), memorija za 65% (1495,4 na 521,0 KB), a broj SQL upita sa 23 na 4. Najviše su donijele tehnika 4 (vrijeme −44%, memorija −58% u odnosu na tehniku 3) i tehnika 3 (vrijeme −20%), dok su tehnike 1 i 2 smanjile prosječno vrijeme za samo oko 2% svaka, što je blizu šuma mjerenja, jer računanje u memoriji traje zanemarivo kratko u odnosu na rad s bazom. V(G) se gotovo nije promijenio (18 → 17 → 18), a MI je pao sa 41 na 38 jer je za brži kod bilo potrebno više linija. Zaključak je da bolje performanse ne znače i lakše održavanje, pa je nakon tuninga potreban refaktoring.
+**Kratka analiza (maksimalno 4 rečenice):** Ukupno je vrijeme smanjeno za 59% (6,148 na 2,536 ms), memorija za 65% (1494,2 na 521,0 KB), a broj SQL upita sa 23 na 4. Najviše su donijele tehnika 4 (vrijeme −48%, memorija −58% u odnosu na tehniku 3) i tehnika 3 (vrijeme −14%), dok su tehnike 1 i 2 smanjile prosječno vrijeme za samo 3%, odnosno 5%, što je blizu šuma mjerenja, jer računanje u memoriji traje zanemarivo kratko u odnosu na rad s bazom. V(G) se gotovo nije promijenio (18 → 17 → 18), a MI je pao sa 41 na 38 jer je za brži kod bilo potrebno više linija. Zaključak je da bolje performanse ne znače i lakše održavanje, pa je nakon tuninga potreban refaktoring.
 
 ---
 
@@ -214,4 +216,4 @@ Metrike novih metoda (V(G) / MI): `JeTutor` 2 / 90, `UcitajZaraduPoMjesecima` 5 
 
 ### 4.3. Zaključak o refaktoringu
 
-**Kratka analiza (maksimalno 3 rečenice):** Glavna metoda je pala sa V(G) 18 na 7, a MI je porastao sa 38 na 53, pa se sada čita kao kratak opis toka, a svaka pomoćna metoda ima jedan zadatak i V(G) najviše 5. Kompleksnost nije nestala nego je raspoređena: zbir V(G) svih dijelova je 19, ali se svaki dio može razumjeti i mijenjati zasebno. Performanse su ostale iste kao poslije tuninga (2,581 naspram 2,554 ms, 520,9 naspram 521,0 KB), a svih 821 testova u projektu prolazi.
+**Kratka analiza (maksimalno 3 rečenice):** Glavna metoda je pala sa V(G) 18 na 7, a MI je porastao sa 38 na 53, pa se sada čita kao kratak opis toka, a svaka pomoćna metoda ima jedan zadatak i V(G) najviše 5. Kompleksnost nije nestala nego je raspoređena: zbir V(G) svih dijelova je 19, ali se svaki dio može razumjeti i mijenjati zasebno. Performanse su ostale iste kao poslije tuninga (2,437 naspram 2,536 ms, a memorija je u obje verzije 521,0 KB), a svih 821 testova u projektu prolazi.
