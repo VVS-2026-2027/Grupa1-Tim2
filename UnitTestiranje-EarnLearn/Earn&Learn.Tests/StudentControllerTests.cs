@@ -535,6 +535,9 @@ namespace Earn_Learn.Tests
 
         // ---------- PretraziTutore ----------
 
+        // White-box: Statement + Branch coverage.
+        // Slučaj: query je samo razmaci, čvor 1 = T (odluka IsNullOrWhiteSpace), izlaz preko čvora 2.
+        // Putanja P2: 1 -> 2 -> 27.
         [TestMethod]
         public async Task PretraziTutore_PrazanUpit_VracaPraznuListu()
         {
@@ -547,6 +550,10 @@ namespace Earn_Learn.Tests
             Assert.AreEqual(0, UJson(result.Value).GetArrayLength());
         }
 
+        // White-box: Loop coverage + Data flow coverage.
+        // Slučaj: tri tutora (t1 Rang 3.5, t2 Rang 5.8, t3 Rang 1.0) ubačena redoslijedom t1, t2, t3; foreach se izvršava više puta,
+        // a petlje sortiranja (čvorovi 22-25) zamjenjuju elemente (24 = T) i ostavljaju ih (24 = F). Rang: definicija u čvoru 20, korištenje u 24/25.
+        // Putanje P15/P16 (n = 3).
         [TestMethod]
         public async Task PretraziTutore_ViseTutora_VracaIhSortiraneRangom()
         {
@@ -569,6 +576,9 @@ namespace Earn_Learn.Tests
             Assert.AreEqual("t3", tutori[2].GetProperty("id").GetString());
         }
 
+        // White-box: Condition coverage + Statement coverage.
+        // Slučaj: ime i prezime ne odgovaraju (4 = F, 5 = F), ali predmet odgovara (6 = T, 7 = T, čvor 8).
+        // Putanja P13: 1 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 12 -> 15 -> 18 -> 19 -> 20 -> 19 -> 21 -> 22 -> 26 -> 27.
         [TestMethod]
         public async Task PretraziTutore_UpitPoNazivuPredmeta_VracaTutoraSaPredmetom()
         {
@@ -589,6 +599,9 @@ namespace Earn_Learn.Tests
             Assert.AreEqual("Matematika", tutori[0].GetProperty("predmeti")[0].GetString());
         }
 
+        // White-box: Condition coverage + MC/DC (djelimično) filtera cijene i ocjene.
+        // Slučaj (DataRow): 1) minCijena (čvorovi 9-11), 2) maxCijena (12-14), 3) minRejting (15-17); filter je zadan, a tutor ga zadovoljava ili ne.
+        // Tutor t3 nema cijenu ni ocjenu, pa pokriva i 10 = F, 13 = F, 16 = F. Putanje P7, P9, P11 (te P8, P10, P12 preko t3).
         [TestMethod]
         [DataRow(15.0, null, null, "t2")]
         [DataRow(null, 15.0, null, "t1")]
@@ -612,6 +625,9 @@ namespace Earn_Learn.Tests
             Assert.AreEqual(ocekivaniId, tutori[0].GetProperty("id").GetString());
         }
 
+        // White-box: Branch coverage + Condition coverage.
+        // Slučaj: ime ne odgovara (4 = F), prezime odgovara (5 = T), pa se predmet ne provjerava.
+        // Putanja P4: 1 -> 3 -> 4 -> 5 -> 9 -> 12 -> 15 -> 18 -> 19 -> 20 -> 19 -> 21 -> 22 -> 26 -> 27.
         [TestMethod]
         public async Task PretraziTutore_PoPrezimenu_VracaOdgovarajucegTutora()
         {
@@ -634,6 +650,9 @@ namespace Earn_Learn.Tests
             Assert.AreEqual("t1", tutori[0].GetProperty("id").GetString());
         }
 
+        // White-box: Branch coverage + Loop coverage (nula iteracija).
+        // Slučaj: nijedan uslov pretrage nije zadovoljen (4, 5, 6 = F), foreach se ne izvršava ni jednom (19 = F).
+        // Putanje P5/P6 -> 18 -> 19 -> 21 -> 22 -> 26 -> 27.
         [TestMethod]
         public async Task PretraziTutore_NemaRezultata_VracaPraznuListu()
         {
@@ -649,6 +668,9 @@ namespace Earn_Learn.Tests
             Assert.AreEqual(0, UJson(result.Value).GetArrayLength());
         }
 
+        // White-box: Loop coverage (više iteracija) + Statement coverage čvora 26.
+        // Slučaj: šest tutora odgovara upitu, foreach i petlje sortiranja rade s n = 6, a Take(5) ograničava rezultat na 5.
+        // Putanja P16 s n = 6: ... -> 18 -> (19 -> 20) x 6 -> 19 -> 21 -> 22 -> 23 -> 24 ... -> 26 -> 27.
         [TestMethod]
         public async Task PretraziTutore_ViseOdPetTutora_VracaNajvisePet()
         {
@@ -674,6 +696,9 @@ namespace Earn_Learn.Tests
             Assert.AreEqual("t6", tutori[0].GetProperty("id").GetString());
         }
 
+        // White-box: Branch coverage.
+        // Slučaj: query je null, čvor 1 = T (IsNullOrWhiteSpace), izlaz preko čvora 2.
+        // Putanja P2: 1 -> 2 -> 27.
         [TestMethod]
         public async Task PretraziTutore_NullUpit_VracaPraznuListu()
         {

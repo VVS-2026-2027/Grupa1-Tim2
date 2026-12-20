@@ -171,6 +171,229 @@ namespace Earn_Learn.Controllers
             TempData["Uspjeh"] = "Termin je uspješno otkazan. Novac je vraćen na vaš račun.";
             return RedirectToAction("MojiCasovi");
         }
+
+
+        // Tehnika 1: ručni Bubble Sort zamijenjen sortiranjem po Rang (OrderByDescending).
+        // Ostalo je kao u baseline verziji: ToLower()/Contains, Take(20) prije rangiranja, foreach za Rang.
+        [NonAction]
+        public async Task<IActionResult> PretraziTutore1(
+            string query,
+            double? minCijena = null,
+            double? maxCijena = null,
+            double? minRejting = null)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return Json(new List<object>());
+
+            var stopwatch = Stopwatch.StartNew();
+            long memorijaPrije = GC.GetTotalAllocatedBytes();
+
+            var q = query.ToLower().Trim();
+
+            var tutori = await _context.Users
+                .Where(u => u.Uloga == Uloga.Tutor)
+                .Where(u => u.Ime.ToLower().Contains(q) ||
+                            u.Prezime.ToLower().Contains(q) ||
+                            _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
+                                _context.Predmet.Any(p => p.id == kp.idPredmeta &&
+                                                        p.naziv.ToLower().Contains(q))))
+                .Where(u => minCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu >= minCijena))
+                .Where(u => maxCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu <= maxCijena))
+                .Where(u => minRejting == null || (u.ProsjecnaOcjena != null && u.ProsjecnaOcjena >= minRejting))
+                .Select(u => new TutorSearchDto
+                {
+                    Id = u.Id,
+                    Ime = u.Ime,
+                    Prezime = u.Prezime,
+                    ProsjecnaOcjena = u.ProsjecnaOcjena ?? 0,
+                    CijenaPoSatu = u.CijenaPoSatu ?? 0,
+                    BrojOdrzanihCasova = u.BrojOdrzanihCasova ?? 0,
+                    Predmeti = _context.KorisnikPredmet
+                        .Where(kp => kp.idKorisnika == u.Id)
+                        .Join(_context.Predmet, kp => kp.idPredmeta, p => p.id, (kp, p) => p.naziv)
+                        .ToList()
+                })
+                .Take(20)
+                .ToListAsync();
+
+            foreach (var t in tutori)
+                t.Rang = (t.ProsjecnaOcjena * 0.7) + (t.BrojOdrzanihCasova * 0.3);
+
+            tutori = tutori
+                .OrderByDescending(t => t.Rang)
+                .ToList();
+
+            var rezultati = tutori.Take(5).Select(t => new
+            {
+                id = t.Id,
+                ime = t.Ime,
+                prezime = t.Prezime,
+                prosjecnaOcjena = t.ProsjecnaOcjena,
+                cijenaPoSatu = t.CijenaPoSatu,
+                predmeti = t.Predmeti
+            });
+
+            stopwatch.Stop();
+            long memorijaPoslije = GC.GetTotalAllocatedBytes();
+
+            Debug.WriteLine($"Vrijeme: {stopwatch.Elapsed.TotalMilliseconds} ms");
+            Debug.WriteLine($"Memorija: {memorijaPoslije - memorijaPrije} bytes");
+
+            return Json(rezultati);
+        }
+
+        // Tehnika 2 : tekstualna pretraga preko EF.Functions.Like sa escape-anjem
+        // (umjesto ToLower()/Contains). Sve ostalo je kao u tehnici 1.
+        [NonAction]
+        public async Task<IActionResult> PretraziTutore2(
+            string query,
+            double? minCijena = null,
+            double? maxCijena = null,
+            double? minRejting = null)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return Json(new List<object>());
+
+            var stopwatch = Stopwatch.StartNew();
+            long memorijaPrije = GC.GetTotalAllocatedBytes();
+
+            var q = query.Trim();
+
+            var escapedQuery = q
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+
+            var pattern = $"%{escapedQuery}%";
+
+            var tutori = await _context.Users
+                .Where(u => u.Uloga == Uloga.Tutor)
+                .Where(u => EF.Functions.Like(u.Ime, pattern, "\\") ||
+                            EF.Functions.Like(u.Prezime, pattern, "\\") ||
+                            _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
+                                _context.Predmet.Any(p => p.id == kp.idPredmeta &&
+                                    EF.Functions.Like(p.naziv, pattern, "\\"))))
+                .Where(u => minCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu >= minCijena))
+                .Where(u => maxCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu <= maxCijena))
+                .Where(u => minRejting == null || (u.ProsjecnaOcjena != null && u.ProsjecnaOcjena >= minRejting))
+                .Select(u => new TutorSearchDto
+                {
+                    Id = u.Id,
+                    Ime = u.Ime,
+                    Prezime = u.Prezime,
+                    ProsjecnaOcjena = u.ProsjecnaOcjena ?? 0,
+                    CijenaPoSatu = u.CijenaPoSatu ?? 0,
+                    BrojOdrzanihCasova = u.BrojOdrzanihCasova ?? 0,
+                    Predmeti = _context.KorisnikPredmet
+                        .Where(kp => kp.idKorisnika == u.Id)
+                        .Join(_context.Predmet, kp => kp.idPredmeta, p => p.id, (kp, p) => p.naziv)
+                        .ToList()
+                })
+                .Take(20)
+                .ToListAsync();
+
+            foreach (var t in tutori)
+                t.Rang = (t.ProsjecnaOcjena * 0.7) + (t.BrojOdrzanihCasova * 0.3);
+
+            tutori = tutori
+                .OrderByDescending(t => t.Rang)
+                .ToList();
+
+            var rezultati = tutori.Take(5).Select(t => new
+            {
+                id = t.Id,
+                ime = t.Ime,
+                prezime = t.Prezime,
+                prosjecnaOcjena = t.ProsjecnaOcjena,
+                cijenaPoSatu = t.CijenaPoSatu,
+                predmeti = t.Predmeti
+            });
+
+            stopwatch.Stop();
+            long memorijaPoslije = GC.GetTotalAllocatedBytes();
+
+            Debug.WriteLine($"Vrijeme: {stopwatch.Elapsed.TotalMilliseconds} ms");
+            Debug.WriteLine($"Memorija: {memorijaPoslije - memorijaPrije} bytes");
+
+            return Json(rezultati);
+        }
+
+        // Tehnika 3 : Rang i sortiranje prebačeni u bazu (OrderByDescending ispred Take(20)),
+        // Rang se računa u Select projekciji, foreach i sortiranje u memoriji su uklonjeni.
+        [NonAction]
+        public async Task<IActionResult> PretraziTutore3(
+            string query,
+            double? minCijena = null,
+            double? maxCijena = null,
+            double? minRejting = null)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return Json(new List<object>());
+
+            var stopwatch = Stopwatch.StartNew();
+            long memorijaPrije = GC.GetTotalAllocatedBytes();
+
+            var q = query.Trim();
+
+            var escapedQuery = q
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+
+            var pattern = $"%{escapedQuery}%";
+
+            var tutori = await _context.Users
+                .Where(u => u.Uloga == Uloga.Tutor)
+                .Where(u => EF.Functions.Like(u.Ime, pattern, "\\") ||
+                            EF.Functions.Like(u.Prezime, pattern, "\\") ||
+                            _context.KorisnikPredmet.Any(kp => kp.idKorisnika == u.Id &&
+                                _context.Predmet.Any(p => p.id == kp.idPredmeta &&
+                                    EF.Functions.Like(p.naziv, pattern, "\\"))))
+                .Where(u => minCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu >= minCijena))
+                .Where(u => maxCijena == null || (u.CijenaPoSatu != null && u.CijenaPoSatu <= maxCijena))
+                .Where(u => minRejting == null || (u.ProsjecnaOcjena != null && u.ProsjecnaOcjena >= minRejting))
+                .OrderByDescending(u =>
+                    ((u.ProsjecnaOcjena ?? 0) * 0.7) +
+                    ((u.BrojOdrzanihCasova ?? 0) * 0.3))
+                .Take(20)
+                .Select(u => new TutorSearchDto
+                {
+                    Id = u.Id,
+                    Ime = u.Ime,
+                    Prezime = u.Prezime,
+                    ProsjecnaOcjena = u.ProsjecnaOcjena ?? 0,
+                    CijenaPoSatu = u.CijenaPoSatu ?? 0,
+                    BrojOdrzanihCasova = u.BrojOdrzanihCasova ?? 0,
+                    Rang = ((u.ProsjecnaOcjena ?? 0) * 0.7) +
+                        ((u.BrojOdrzanihCasova ?? 0) * 0.3),
+                    Predmeti = _context.KorisnikPredmet
+                        .Where(kp => kp.idKorisnika == u.Id)
+                        .Join(_context.Predmet,
+                            kp => kp.idPredmeta,
+                            p => p.id,
+                            (kp, p) => p.naziv)
+                        .ToList()
+                })
+                .ToListAsync();
+
+            var rezultati = tutori.Take(5).Select(t => new
+            {
+                id = t.Id,
+                ime = t.Ime,
+                prezime = t.Prezime,
+                prosjecnaOcjena = t.ProsjecnaOcjena,
+                cijenaPoSatu = t.CijenaPoSatu,
+                predmeti = t.Predmeti
+            });
+
+            stopwatch.Stop();
+            long memorijaPoslije = GC.GetTotalAllocatedBytes();
+
+            Debug.WriteLine($"Vrijeme: {stopwatch.Elapsed.TotalMilliseconds} ms");
+            Debug.WriteLine($"Memorija: {memorijaPoslije - memorijaPrije} bytes");
+
+            return Json(rezultati);
+        }
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> PretraziTutore(
