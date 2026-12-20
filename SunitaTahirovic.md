@@ -27,7 +27,7 @@ Metoda ima ručno određenu ciklomatsku kompleksnost V(G) = 16, što je iznad mi
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):**
 
-  ![CFG](dodatak_izvjestaju/SunitaTahirovic/CFG_PretraziTutore.png)
+  ![CFG](dodatak_izvjestaju/SunitaTahirovic/CFG_PretraziTutore.jpg)
 
 * **Screenshot IDE Code Metrics alata:**
 
