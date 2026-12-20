@@ -251,6 +251,90 @@ namespace Earn_Learn.Controllers
             return View(model);
         }
 
+        // ---------- Code tuning, tehnika 3 ----------
+        // Izmještanje upita iz petlje: svi predmeti i svi studenti sa liste učitavaju se
+        // prije petlje, po jednim upitom, a petlja ih samo traži u rječniku.
+        [NonAction]
+        public async Task<IActionResult> Dashboard3()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null || user.Uloga != Uloga.Tutor)
+                return RedirectToAction("Index", "Home");
+
+            if (user.VerifikovanTutor != true)
+                return View("VerifikacijaNaCekanju");
+
+            var termini = await _context.Termin
+                .Where(t => t.idTutora == user.Id && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .Take(10)
+                .ToListAsync();
+
+            var idPredmeta = termini.Select(t => t.idPredmeta).ToList();
+            var predmeti = await _context.Predmet
+                .Where(p => idPredmeta.Contains(p.id))
+                .ToDictionaryAsync(p => p.id);
+
+            var idStudenata = termini.Select(t => t.idStudenta).ToList();
+            var studenti = await _context.Users
+                .Where(u => idStudenata.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id);
+
+            var nadolazaciDetalji = new List<TerminDetaljiViewModel>();
+            foreach (var t in termini)
+            {
+                var predmet = t.idPredmeta.HasValue
+                    ? predmeti.GetValueOrDefault(t.idPredmeta.Value)
+                    : null;
+
+                var student = !string.IsNullOrEmpty(t.idStudenta)
+                    ? studenti.GetValueOrDefault(t.idStudenta)
+                    : null;
+
+                nadolazaciDetalji.Add(new TerminDetaljiViewModel
+                {
+                    Termin = t,
+                    ImePredmeta = predmet?.naziv,
+                    ImeStudenta = student != null ? $"{student.Ime} {student.Prezime}" : null
+                });
+            }
+
+            var godinaSada = DateTime.Now.Year;
+            var transakcijeGodina = await _context.Transakcija
+                .Where(t => t.idTutora == user.Id
+                         && t.statusPlacanja == StatusPlacanja.Uspjesno
+                         && t.iznos > 0
+                         && t.datumUplate.Year == godinaSada)
+                .ToListAsync();
+
+            var zaradaPoMjesecima = new double[12];
+            foreach (var t in transakcijeGodina)
+                zaradaPoMjesecima[t.datumUplate.Month - 1] += t.iznos;
+
+            var mjesecSada = DateTime.Now.Month;
+            var zaradaOvajMjesec = zaradaPoMjesecima[mjesecSada - 1];
+            var zaradaOvaGodina = zaradaPoMjesecima.Sum();
+
+            ViewBag.ZaradaPoMjesecima = System.Text.Json.JsonSerializer.Serialize(zaradaPoMjesecima);
+            ViewBag.ZaradaOvajMjesec = zaradaOvajMjesec;
+            ViewBag.ZaradaOvaGodina = zaradaOvaGodina;
+            ViewBag.Godina = godinaSada;
+
+            ViewBag.CijenaPoSatu = user.CijenaPoSatu ?? 0;
+            ViewBag.ProsjecnaOcjena = user.ProsjecnaOcjena ?? 0;
+
+            var model = new TutorDashboardViewModel
+            {
+                Ime = user.Ime,
+                BrojCasova = user.BrojOdrzanihCasova ?? 0,
+                ProsjecnaOcjena = user.ProsjecnaOcjena ?? 0,
+                Balans = user.StanjeRacuna,
+                NadolazaciTermini = nadolazaciDetalji
+            };
+
+            return View(model);
+        }
+
         [Authorize]
         public async Task<IActionResult> StudentDashboard()
         {
