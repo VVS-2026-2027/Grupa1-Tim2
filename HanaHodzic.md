@@ -36,6 +36,33 @@ Ručni proračun, na tri načina:
 
   ![Kontrolni graf](dodatak_izvjestaju/HanaHodzic/cfg.png)
 
+* **Značenje čvorova** (linije se odnose na `TutorController.cs`):
+
+| Čvor | Vrsta | Značenje | Linije |
+| :---: | :--- | :--- | :---: |
+| 1 | odluka | `user == null` (prije toga se učita prijavljeni korisnik) | 28–29 |
+| 2 | odluka | `user.Uloga != Uloga.Tutor` | 29 |
+| 3 | naredba | `return RedirectToAction("Index", "Home")` | 30 |
+| 4 | odluka | `user.VerifikovanTutor != true` | 32 |
+| 5 | naredba | `return View("VerifikacijaNaCekanju")` | 33 |
+| 6 | naredba | učitavanje najviše 10 nadolazećih termina | 35–41 |
+| 7 | odluka | `foreach`: ima li još termina | 42 |
+| 8 | odluka | `t.idPredmeta.HasValue` | 44 |
+| 9 | naredba | učitavanje predmeta iz baze | 45 |
+| 10 | naredba | `predmet = null` | 46 |
+| 11 | odluka | `!string.IsNullOrEmpty(t.idStudenta)` | 48 |
+| 12 | naredba | učitavanje studenta iz baze | 49 |
+| 13 | naredba | `student = null` | 50 |
+| 14 | odluka | `student != null` | 56 |
+| 15 | naredba | `ImeStudenta` = ime i prezime | 56 |
+| 16 | naredba | `ImeStudenta = null` | 56 |
+| 17 | naredba | dodavanje termina u listu | 52–57 |
+| 18 | naredba | računanje zarade po mjesecima | 60–81 |
+| 19 | odluka | `user.Uloga == Uloga.Tutor` (uvijek tačno) | 83 |
+| 20 | naredba | upis cijene i prosječne ocjene u `ViewBag` | 85–86 |
+| 21 | naredba | učitavanje `sviPredmeti`, pravljenje modela i `return View(model)` | 89–102 |
+| 22 | kraj | izlaz iz metode | 103 |
+
 * **Ispis Code Metrics alata za sve verzije metode:** [code_metrics.txt](dodatak_izvjestaju/HanaHodzic/code_metrics.txt) (`Microsoft.CodeAnalysis.Metrics`, Code Metrics iz komandne linije)
 
 * **Raspisane putanje:** bazni skup od V(G) = 9 linearno nezavisnih putanja.
