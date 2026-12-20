@@ -115,7 +115,7 @@ Ručni obračun: V(G) = 1 + 15 odluka (početni if 1, tekstualni uslov 4, tri fi
 | **2. EF.Functions.Like umjesto ToLower()** | `f2c5a6f` | Tekstualna pretraga se prevodi u SQL LIKE umjesto ToLower() nad kolonama | 28,445 ms | 141.835 B | ručno 12, IDE 19 | 40 |
 | **3. Rangiranje i sortiranje u bazi** | `b3a0e22` | Rang i sortiranje se računaju u bazi, uz promjenu semantike Take(20) | 35,128 ms | 144.509 B | ručno 12, IDE 19 | 41 |
 
-Code Metrics nakon pojedinih faza: ![Faza 1](dodatak_izvjestaju/SunitaTahirovic/mjerenje1.png) ![Faza 2](//dodatak_izvjestaja/SunitaTahirovic/mjerenje2.png) ![Faza 3](dodatak_izvjestaju/SunitaTahirovic/mjerenje3.png)
+Code Metrics nakon pojedinih faza: ![Faza 1](dodatak_izvjestaju/SunitaTahirovic/mjerenje1.png) ![Faza 2](dodatak_izvjestaju/SunitaTahirovic/mjerenje2.png) ![Faza 3](dodatak_izvjestaju/SunitaTahirovic/mjerenje3.png)
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `b3a0e22`
