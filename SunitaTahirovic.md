@@ -98,7 +98,7 @@ Ručni obračun: V(G) = 1 + 15 odluka (početni if 1, tekstualni uslov 4, tri fi
 
   ![Test Runner](dodatak_izvjestaju/SunitaTahirovic/TestRunner.png)
 
-  ![Code Coverage](dodatak_izvjestaju/SunitaTahirovic/CodeCoverage.png)
+  ![Code Coverage](dodatak_izvjestaju/SunitaTahirovic/codeCoverage.png)
 
 ---
 
