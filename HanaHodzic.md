@@ -132,6 +132,10 @@ Svi testovi su u `UnitTestiranje-EarnLearn/Earn&Learn.Tests/TutorDashboardWhiteB
 
   ![Test Runner](dodatak_izvjestaju/HanaHodzic/test_runner.png)
 
+* **Screenshot Code Coverage alata** (označen je red metode `Dashboard`; ostale metode ovi testovi ne pozivaju):
+
+  ![Code Coverage](dodatak_izvjestaju/HanaHodzic/code_coverage.png)
+
 * **Ispis Test Runner-a i Code Coverage alata:** [testovi_i_pokrivenost.txt](dodatak_izvjestaju/HanaHodzic/testovi_i_pokrivenost.txt)
 
 Svih 14 test metoda (27 slučajeva) prolazi, a pokrivenost metode je 61/61 linija. Alat prijavljuje i 100% grana, iako grana 19 → 21 nikad nije izvršena: do linije iza tog `if` iskaza dolazi se i kroz tačnu granu, pa je alat najvjerovatnije računa kao pokrivenu. Zato je pokrivenost grana provjerena i ručno, preko grafa.
