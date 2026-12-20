@@ -432,37 +432,32 @@ namespace Earn_Learn.Controllers
         [NonAction]
         public async Task<IActionResult> Dashboard5()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (!JeTutor(user))
+            var tutor = await _userManager.GetUserAsync(User);
+            if (!JeTutor(tutor))
                 return RedirectToAction("Index", "Home");
 
-            if (user.VerifikovanTutor != true)
+            if (tutor.VerifikovanTutor != true)
                 return View("VerifikacijaNaCekanju");
 
-            var nadolazaciDetalji = await UcitajNadolazeceTermine(user.Id);
-
-            var godinaSada = DateTime.Now.Year;
-            var zaradaPoMjesecima = await UcitajZaraduPoMjesecima(user.Id, godinaSada);
-
-            var mjesecSada = DateTime.Now.Month;
-            var zaradaOvajMjesec = zaradaPoMjesecima[mjesecSada - 1];
-            var zaradaOvaGodina = zaradaPoMjesecima.Sum();
+            var sada = DateTime.Now;
+            var nadolazaciTermini = await UcitajNadolazeceTermine(tutor.Id);
+            var zaradaPoMjesecima = await UcitajZaraduPoMjesecima(tutor.Id, sada.Year);
 
             ViewBag.ZaradaPoMjesecima = System.Text.Json.JsonSerializer.Serialize(zaradaPoMjesecima);
-            ViewBag.ZaradaOvajMjesec = zaradaOvajMjesec;
-            ViewBag.ZaradaOvaGodina = zaradaOvaGodina;
-            ViewBag.Godina = godinaSada;
+            ViewBag.ZaradaOvajMjesec = zaradaPoMjesecima[sada.Month - 1];
+            ViewBag.ZaradaOvaGodina = zaradaPoMjesecima.Sum();
+            ViewBag.Godina = sada.Year;
 
-            ViewBag.CijenaPoSatu = user.CijenaPoSatu ?? 0;
-            ViewBag.ProsjecnaOcjena = user.ProsjecnaOcjena ?? 0;
+            ViewBag.CijenaPoSatu = tutor.CijenaPoSatu ?? 0;
+            ViewBag.ProsjecnaOcjena = tutor.ProsjecnaOcjena ?? 0;
 
             var model = new TutorDashboardViewModel
             {
-                Ime = user.Ime,
-                BrojCasova = user.BrojOdrzanihCasova ?? 0,
-                ProsjecnaOcjena = user.ProsjecnaOcjena ?? 0,
-                Balans = user.StanjeRacuna,
-                NadolazaciTermini = nadolazaciDetalji
+                Ime = tutor.Ime,
+                BrojCasova = tutor.BrojOdrzanihCasova ?? 0,
+                ProsjecnaOcjena = tutor.ProsjecnaOcjena ?? 0,
+                Balans = tutor.StanjeRacuna,
+                NadolazaciTermini = nadolazaciTermini
             };
 
             return View(model);
