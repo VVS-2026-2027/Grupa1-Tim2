@@ -208,6 +208,10 @@ Metrike novih metoda (V(G) / MI): `JeTutor` 2 / 90, `UcitajZaraduPoMjesecima` 5 
 
   ![Code Metrics](dodatak_izvjestaju/HanaHodzic/code_metrics.png)
 
+* **Screenshot Test Runner-a nakon refaktoringa** (svi testovi u projektu):
+
+  ![Test Runner nakon refaktoringa](dodatak_izvjestaju/HanaHodzic/test_runner_refaktoring.png)
+
 ### 4.3. Zaključak o refaktoringu
 
 **Kratka analiza (maksimalno 3 rečenice):** Glavna metoda je pala sa V(G) 18 na 7, a MI je porastao sa 38 na 53, pa se sada čita kao kratak opis toka, a svaka pomoćna metoda ima jedan zadatak i V(G) najviše 5. Kompleksnost nije nestala nego je raspoređena: zbir V(G) svih dijelova je 19, ali se svaki dio može razumjeti i mijenjati zasebno. Performanse su ostale iste kao poslije tuninga (2,581 naspram 2,554 ms, 520,9 naspram 521,0 KB), a svih 821 testova u projektu prolazi.
