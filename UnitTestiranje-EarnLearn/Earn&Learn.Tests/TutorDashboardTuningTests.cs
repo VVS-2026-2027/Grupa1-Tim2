@@ -39,6 +39,7 @@ namespace Earn_Learn.Tests
             ("Dashboard2 (tehnika 2)", c => c.Dashboard2()),
             ("Dashboard3 (tehnika 3)", c => c.Dashboard3()),
             ("Dashboard4 (tehnika 4)", c => c.Dashboard4()),
+            ("Dashboard5 (refaktoring)", c => c.Dashboard5()),
         };
 
         // ---------- Pomoćne metode ----------
