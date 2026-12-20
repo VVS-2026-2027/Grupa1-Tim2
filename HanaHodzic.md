@@ -67,7 +67,7 @@ Ručni proračun, na tri načina:
 
   ![Code Metrics](dodatak_izvjestaju/HanaHodzic/code_metrics.png)
 
-  Kolone slijeva nadesno: Maintainability Index, Cyclomatic Complexity, Depth of Inheritance, Class Coupling, Lines of Source code, Lines of Executable code. Početno stanje je red `Dashboard()`.
+  Početno stanje je red `Dashboard()`.
 
 * **Raspisane putanje:** bazni skup od V(G) = 9 linearno nezavisnih putanja.
 
