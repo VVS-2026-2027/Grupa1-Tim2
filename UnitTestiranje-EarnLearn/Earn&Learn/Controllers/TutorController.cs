@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Earn_Learn.Controllers
 {
@@ -432,7 +433,7 @@ namespace Earn_Learn.Controllers
         public async Task<IActionResult> Dashboard5()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null || user.Uloga != Uloga.Tutor)
+            if (!JeTutor(user))
                 return RedirectToAction("Index", "Home");
 
             if (user.VerifikovanTutor != true)
@@ -512,6 +513,9 @@ namespace Earn_Learn.Controllers
 
             return View(model);
         }
+
+        private static bool JeTutor([NotNullWhen(true)] Korisnik? korisnik)
+            => korisnik != null && korisnik.Uloga == Uloga.Tutor;
 
         [Authorize]
         public async Task<IActionResult> StudentDashboard()
