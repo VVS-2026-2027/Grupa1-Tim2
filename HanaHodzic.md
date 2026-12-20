@@ -63,7 +63,11 @@ Ručni proračun, na tri načina:
 | 21 | naredba | učitavanje `sviPredmeti`, pravljenje modela i `return View(model)` | 89–102 |
 | 22 | kraj | izlaz iz metode | 103 |
 
-* **Ispis Code Metrics alata za sve verzije metode:** [code_metrics.txt](dodatak_izvjestaju/HanaHodzic/code_metrics.txt) (`Microsoft.CodeAnalysis.Metrics`, Code Metrics iz komandne linije)
+* **Screenshot Code Metrics alata (sve verzije metode):**
+
+  ![Code Metrics](dodatak_izvjestaju/HanaHodzic/code_metrics.png)
+
+  Kolone slijeva nadesno: Maintainability Index, Cyclomatic Complexity, Depth of Inheritance, Class Coupling, Lines of Source code, Lines of Executable code. Početno stanje je red `Dashboard()`.
 
 * **Raspisane putanje:** bazni skup od V(G) = 9 linearno nezavisnih putanja.
 
@@ -146,6 +150,10 @@ Svaka verzija uključuje i sve prethodne izmjene.
 | **3. Izmještanje upita iz petlje** `Dashboard3` | `531bfc9` | Predmeti i studenti se učitavaju prije petlje, po jednim upitom, a petlja ih traži u rječniku. | 4,594 ms (4,547) | 1235,2 KB | 4 | 18 | 39 |
 | **4. Manje podataka iz baze** `Dashboard4` | `19bb20e` | Čitaju se samo potrebne kolone (projekcija), a termini bez praćenja izmjena (`AsNoTracking`). | 2,554 ms (2,449) | 521,0 KB | 4 | 18 | 38 |
 
+* **Screenshot Code Metrics nakon tuninga** (redovi `Dashboard()` do `Dashboard4()`):
+
+  ![Code Metrics](dodatak_izvjestaju/HanaHodzic/code_metrics.png)
+
 * **Ispis rezultata mjerenja:** [mjerenje.txt](dodatak_izvjestaju/HanaHodzic/mjerenje.txt)
 
 Test `SveVerzije_VracajuIstiRezultatKaoOriginal` u 12 scenarija potvrđuje da sve verzije vraćaju isti rezultat kao original.
@@ -187,6 +195,10 @@ Metrike se odnose na glavnu metodu `Dashboard5` nakon datog koraka (polazno: V(G
 | **Class Coupling** | 34 | 17 | −17 |
 
 Metrike novih metoda (V(G) / MI): `JeTutor` 2 / 90, `UcitajZaraduPoMjesecima` 5 / 65, `UcitajNadolazeceTermine` 3 / 63, `UcitajNazivePredmeta` 1 / 66, `UcitajImenaStudenata` 1 / 65.
+
+* **Screenshot Code Metrics nakon refaktoringa** (red `Dashboard5()` i metode ispod njega):
+
+  ![Code Metrics](dodatak_izvjestaju/HanaHodzic/code_metrics.png)
 
 ### 4.3. Zaključak o refaktoringu
 
