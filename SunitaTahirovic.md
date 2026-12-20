@@ -21,8 +21,8 @@ Metoda ima ručno određenu ciklomatsku kompleksnost V(G) = 16, što je iznad mi
 | :--- | :---: | :---: | :--- |
 | **Ciklomatska kompleksnost ($V(G)$)** | `16` | `19` | Razlika +3. Vjerovatni uzrok: Code Metrics broji i operator `??` (npr. `ProsjecnaOcjena ?? 0`), a ručni obračun po konvenciji sa predavanja broji samo if, petlje, `&&` i `\|\|`. |
 | **Broj linija koda (LOC)** | - | `69` (source) / `31` (executable) | - |
-| **Indeks održavanja (MI)** | - | `40` | Zelena zona (≥ 20), ali najniža među metodama klase vidljivim na screenshotu (ostale 46–85). |
-| **Dubina nasljeđivanja / Coupling** | - | Class coupling = `23`; Depth of Inheritance nije prikazan na nivou metode | Metoda koristi 23 različita tipa. |
+| **Indeks održavanja (MI)** | - | `40` | - |
+| **Dubina nasljeđivanja / Coupling** | - | Class coupling = `23`; Depth of Inheritance nije prikazan na nivou metode | - |
  
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):**
@@ -32,7 +32,7 @@ Metoda ima ručno određenu ciklomatsku kompleksnost V(G) = 16, što je iznad mi
 * **Screenshot IDE Code Metrics alata:**
  
   ![Code Metrics](dodatak_izvjestaja/SunitaTahirovic/CodeMetrics_baseline.png)
-* **Raspisane putanje u kontrolom grafu:** bazni skup od V(G) = 16 linearno nezavisnih putanja (rang matrice grana = 16).
+* **Raspisane putanje u kontrolom grafu:** bazni skup od V(G) = 16 linearno nezavisnih putanja.
  
 | Putanja | Čvorovi | Šta predstavlja |
 | :--- | :--- | :--- |
@@ -111,11 +111,18 @@ Ručni obračun: V(G) = 1 + 15 odluka (početni if 1, tekstualni uslov 4, tri fi
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `6753ac6` | Početno stanje metode | 92,568 ms | 136.363 B | ručno 16, IDE 19 | 40 |
-| **1. Zamjena Bubble Sort-a ugrađenim sortiranjem** | `162e957` | Ručne ugniježđene for petlje zamijenjene sortiranjem po Rang opadajuće | 38,183 ms | 129.012 B | ručno 13, IDE 16 | 41 |
-| **2. EF.Functions.Like umjesto ToLower()** | `f2c5a6f` | Tekstualna pretraga se prevodi u SQL LIKE umjesto ToLower() nad kolonama | 28,445 ms | 141.835 B | ručno 12, IDE 19 | 40 |
-| **3. Rangiranje i sortiranje u bazi** | `b3a0e22` | Rang i sortiranje se računaju u bazi, uz promjenu semantike Take(20) | 35,128 ms | 144.509 B | ručno 12, IDE 19 | 41 |
+| **1. Zamjena Bubble Sort-a ugrađenim sortiranjem** | `162e957` | Ručne ugniježđene for petlje zamijenjene sortiranjem po Rang opadajuće (`PretraziTutore1()`) | 38,183 ms | 129.012 B | ručno 13, IDE 16 | 41 |
+| **2. EF.Functions.Like umjesto ToLower()** | `f2c5a6f` | Tekstualna pretraga se prevodi u SQL LIKE umjesto ToLower() nad kolonama (`PretraziTutore2()`) | 28,445 ms | 141.835 B | ručno 12, IDE 19 | 40 |
+| **3. Rangiranje i sortiranje u bazi** | `b3a0e22` | Rang i sortiranje se računaju u bazi, uz promjenu semantike Take(20) (`PretraziTutore3()`) | 35,128 ms | 144.509 B | ručno 12, IDE 19 | 41 |
 
-Code Metrics nakon pojedinih faza: ![Faza 1](dodatak_izvjestaju/SunitaTahirovic/mjerenje1.png) ![Faza 2](dodatak_izvjestaju/SunitaTahirovic/mjerenje2.png) ![Faza 3](dodatak_izvjestaju/SunitaTahirovic/mjerenje3.png)
+Code Metrics nakon pojedinih faza:
+
+![Faza 1](dodatak_izvjestaja/SunitaTahirovic/mjerenje1.png)
+
+![Faza 2](dodatak_izvjestaja/SunitaTahirovic/mjerenje2.png)
+
+![Faza 3](dodatak_izvjestaja/SunitaTahirovic/mjerenje3.png)
+
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `b3a0e22`
