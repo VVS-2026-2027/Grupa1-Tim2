@@ -478,17 +478,7 @@ namespace Earn_Learn.Controllers
             }
 
             var godinaSada = DateTime.Now.Year;
-            var transakcijeGodina = await _context.Transakcija
-                .Where(t => t.idTutora == user.Id
-                         && t.statusPlacanja == StatusPlacanja.Uspjesno
-                         && t.iznos > 0
-                         && t.datumUplate.Year == godinaSada)
-                .Select(t => new { t.iznos, t.datumUplate })
-                .ToListAsync();
-
-            var zaradaPoMjesecima = new double[BrojMjeseci];
-            foreach (var t in transakcijeGodina)
-                zaradaPoMjesecima[t.datumUplate.Month - 1] += t.iznos;
+            var zaradaPoMjesecima = await UcitajZaraduPoMjesecima(user.Id, godinaSada);
 
             var mjesecSada = DateTime.Now.Month;
             var zaradaOvajMjesec = zaradaPoMjesecima[mjesecSada - 1];
@@ -516,6 +506,23 @@ namespace Earn_Learn.Controllers
 
         private static bool JeTutor([NotNullWhen(true)] Korisnik? korisnik)
             => korisnik != null && korisnik.Uloga == Uloga.Tutor;
+
+        private async Task<double[]> UcitajZaraduPoMjesecima(string idTutora, int godina)
+        {
+            var transakcije = await _context.Transakcija
+                .Where(t => t.idTutora == idTutora
+                         && t.statusPlacanja == StatusPlacanja.Uspjesno
+                         && t.iznos > 0
+                         && t.datumUplate.Year == godina)
+                .Select(t => new { t.iznos, t.datumUplate })
+                .ToListAsync();
+
+            var zaradaPoMjesecima = new double[BrojMjeseci];
+            foreach (var transakcija in transakcije)
+                zaradaPoMjesecima[transakcija.datumUplate.Month - 1] += transakcija.iznos;
+
+            return zaradaPoMjesecima;
+        }
 
         [Authorize]
         public async Task<IActionResult> StudentDashboard()
