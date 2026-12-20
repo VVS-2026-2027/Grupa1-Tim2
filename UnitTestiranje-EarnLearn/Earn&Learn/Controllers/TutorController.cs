@@ -439,43 +439,7 @@ namespace Earn_Learn.Controllers
             if (user.VerifikovanTutor != true)
                 return View("VerifikacijaNaCekanju");
 
-            var termini = await _context.Termin
-                .AsNoTracking()
-                .Where(t => t.idTutora == user.Id && t.datumIVrijeme >= DateTime.Now)
-                .OrderBy(t => t.datumIVrijeme)
-                .Take(MaksNadolazecihTermina)
-                .ToListAsync();
-
-            var idPredmeta = termini.Select(t => t.idPredmeta).ToList();
-            var predmeti = await _context.Predmet
-                .Where(p => idPredmeta.Contains(p.id))
-                .Select(p => new { p.id, p.naziv })
-                .ToDictionaryAsync(p => p.id);
-
-            var idStudenata = termini.Select(t => t.idStudenta).ToList();
-            var studenti = await _context.Users
-                .Where(u => idStudenata.Contains(u.Id))
-                .Select(u => new { u.Id, u.Ime, u.Prezime })
-                .ToDictionaryAsync(u => u.Id);
-
-            var nadolazaciDetalji = new List<TerminDetaljiViewModel>();
-            foreach (var t in termini)
-            {
-                var predmet = t.idPredmeta.HasValue
-                    ? predmeti.GetValueOrDefault(t.idPredmeta.Value)
-                    : null;
-
-                var student = !string.IsNullOrEmpty(t.idStudenta)
-                    ? studenti.GetValueOrDefault(t.idStudenta)
-                    : null;
-
-                nadolazaciDetalji.Add(new TerminDetaljiViewModel
-                {
-                    Termin = t,
-                    ImePredmeta = predmet?.naziv,
-                    ImeStudenta = student != null ? $"{student.Ime} {student.Prezime}" : null
-                });
-            }
+            var nadolazaciDetalji = await UcitajNadolazeceTermine(user.Id);
 
             var godinaSada = DateTime.Now.Year;
             var zaradaPoMjesecima = await UcitajZaraduPoMjesecima(user.Id, godinaSada);
@@ -522,6 +486,49 @@ namespace Earn_Learn.Controllers
                 zaradaPoMjesecima[transakcija.datumUplate.Month - 1] += transakcija.iznos;
 
             return zaradaPoMjesecima;
+        }
+
+        private async Task<List<TerminDetaljiViewModel>> UcitajNadolazeceTermine(string idTutora)
+        {
+            var termini = await _context.Termin
+                .AsNoTracking()
+                .Where(t => t.idTutora == idTutora && t.datumIVrijeme >= DateTime.Now)
+                .OrderBy(t => t.datumIVrijeme)
+                .Take(MaksNadolazecihTermina)
+                .ToListAsync();
+
+            var idPredmeta = termini.Select(t => t.idPredmeta).ToList();
+            var predmeti = await _context.Predmet
+                .Where(p => idPredmeta.Contains(p.id))
+                .Select(p => new { p.id, p.naziv })
+                .ToDictionaryAsync(p => p.id);
+
+            var idStudenata = termini.Select(t => t.idStudenta).ToList();
+            var studenti = await _context.Users
+                .Where(u => idStudenata.Contains(u.Id))
+                .Select(u => new { u.Id, u.Ime, u.Prezime })
+                .ToDictionaryAsync(u => u.Id);
+
+            var nadolazaciDetalji = new List<TerminDetaljiViewModel>();
+            foreach (var t in termini)
+            {
+                var predmet = t.idPredmeta.HasValue
+                    ? predmeti.GetValueOrDefault(t.idPredmeta.Value)
+                    : null;
+
+                var student = !string.IsNullOrEmpty(t.idStudenta)
+                    ? studenti.GetValueOrDefault(t.idStudenta)
+                    : null;
+
+                nadolazaciDetalji.Add(new TerminDetaljiViewModel
+                {
+                    Termin = t,
+                    ImePredmeta = predmet?.naziv,
+                    ImeStudenta = student != null ? $"{student.Ime} {student.Prezime}" : null
+                });
+            }
+
+            return nadolazaciDetalji;
         }
 
         [Authorize]
