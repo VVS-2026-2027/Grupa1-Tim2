@@ -1,0 +1,15 @@
+Microsoft.CodeAnalysis.Metrics (Code Metrics iz komandne linije)
+
+| Metoda | MI | V(G) | Coupling | Linije koda | Izvrsne linije |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Dashboard | 41 | 18 | 32 | 79 | 33 |
+| Dashboard1 | 42 | 17 | 32 | 75 | 30 |
+| Dashboard2 | 43 | 18 | 32 | 73 | 28 |
+| Dashboard3 | 39 | 18 | 34 | 83 | 38 |
+| Dashboard4 | 38 | 18 | 34 | 87 | 41 |
+| Dashboard5 | 53 | 7 | 17 | 35 | 15 |
+| JeTutor | 90 | 2 | 3 | 2 | 1 |
+| UcitajZaraduPoMjesecima | 65 | 5 | 13 | 16 | 6 |
+| UcitajNadolazeceTermine | 63 | 3 | 20 | 19 | 7 |
+| UcitajNazivePredmeta | 66 | 1 | 16 | 9 | 7 |
+| UcitajImenaStudenata | 65 | 1 | 15 | 9 | 7 |

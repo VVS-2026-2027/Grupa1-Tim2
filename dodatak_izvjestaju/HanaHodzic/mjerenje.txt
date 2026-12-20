@@ -1,0 +1,12 @@
+dotnet test -c Release --filter TestCategory=Benchmark
+Procesor: AMD Ryzen 7 8845HS, SQLite u memoriji
+
+Broj mjerenja po verziji: 1000 (prije toga 100 zagrijavanja)
+| Verzija | Prosjek (ms) | Medijan (ms) | Memorija (KB) | SQL upita |
+| :--- | :---: | :---: | :---: | :---: |
+| Dashboard  (original) | 5.935 | 5.685 | 1495.4 | 23 |
+| Dashboard1 (tehnika 1) | 5.830 | 5.745 | 1413.4 | 22 |
+| Dashboard2 (tehnika 2) | 5.721 | 5.663 | 1411.8 | 22 |
+| Dashboard3 (tehnika 3) | 4.594 | 4.547 | 1235.2 | 4 |
+| Dashboard4 (tehnika 4) | 2.554 | 2.449 | 521.0 | 4 |
+| Dashboard5 (refaktoring) | 2.581 | 2.379 | 520.9 | 4 |

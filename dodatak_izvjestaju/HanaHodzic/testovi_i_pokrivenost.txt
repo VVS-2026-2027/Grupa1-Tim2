@@ -1,0 +1,33 @@
+dotnet test --filter FullyQualifiedName~TutorDashboardWhiteBoxTests --collect "Code Coverage;Format=cobertura"
+
+  Passed Dashboard_P3_TutorNijeVerifikovan_VracaPogledZaCekanje (False) [1 s]
+  Passed Dashboard_P1_KorisnikNijePrijavljen_PreusmjeravaNaPocetnu [1 s]
+  Passed Dashboard_P3_TutorNijeVerifikovan_VracaPogledZaCekanje (null) [1 s]
+  Passed Dashboard_P2_KorisnikNijeTutor_PreusmjeravaNaPocetnu [1 s]
+  Passed A=T, B=T -> prikazan [1 s]
+  Passed A=F, B=T -> nije prikazan [1 s]
+  Passed Dashboard_P4_BezTermina_VracaPraznuListu [1 s]
+  Passed A=T, B=F -> nije prikazan [1 s]
+  Passed Dashboard_P5_TerminSaPredmetomIStudentom_PopunjavaObaNaziva [1 s]
+  Passed Dashboard_P6_TerminBezPredmeta_ImePredmetaJeNull [1 s]
+  Passed Dashboard_P8_StudentObrisanIzBaze_ImeStudentaJeNull [1 s]
+  Passed Dashboard_P7_TerminBezStudenta_ImeStudentaJeNull [1 s]
+  Passed Dashboard_Loop_BrojProlaza (0,0) [349 ms]
+  Passed Dashboard_Loop_BrojProlaza (1,1) [352 ms]
+  Passed Dashboard_Loop_BrojProlaza (2,2) [350 ms]
+  Passed TFTT -> ne ulazi [1 s]
+  Passed TTTF -> ne ulazi [360 ms]
+  Passed FTTT -> ne ulazi [1 s]
+  Passed TTFT -> ne ulazi [874 ms]
+  Passed TTTT -> ulazi u zaradu [1 s]
+  Passed Dashboard_Loop_BrojProlaza (5,5) [70 ms]
+  Passed Dashboard_DataFlow_NedefinisanaPoljaPostajuNula [70 ms]
+  Passed Dashboard_DataFlow_PodaciTutoraStizuDoModela [71 ms]
+  Passed Dashboard_Loop_BrojProlaza (11,10) [71 ms]
+  Passed Dashboard_Loop_BrojProlaza (9,9) [74 ms]
+  Passed Dashboard_Loop_BrojProlaza (10,10) [73 ms]
+  Passed Dashboard_DataFlow_ZaradaOdTransakcijaDoPrikaza [78 ms]
+Total tests: 27
+     Passed: 27
+
+Pokrivenost metode Dashboard(): linije 61/61, line-rate=1, branch-rate=1
