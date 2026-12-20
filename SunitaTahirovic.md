@@ -96,7 +96,7 @@ Ručni obračun: V(G) = 1 + 15 odluka (početni if 1, tekstualni uslov 4, tri fi
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
  
-  ![Test Runner](dodatak_izvjestaja/SunitaTahirovic/TestRunner.png)
+  ![Test Runner](dodatak_izvjestaja/SunitaTahirovic/testRunner.png)
  
   ![Code Coverage](dodatak_izvjestaja/SunitaTahirovic/codeCoverage.png)
  
