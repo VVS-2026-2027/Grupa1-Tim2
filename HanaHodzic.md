@@ -1,7 +1,7 @@
 # Izvještaj – Projektni zadatak II (Verifikacija i validacija softvera)
 
 * **Ime i prezime studenta:** Hana Hodžić
-* **Broj indeksa:** [upisati]
+* **Broj indeksa:** 19720
 * **Tim / Grupa:** Grupa 1, Tim 2
 * **Analizirana metoda:** `TutorController.Dashboard()` (`UnitTestiranje-EarnLearn/Earn&Learn/Controllers/TutorController.cs`)
 
