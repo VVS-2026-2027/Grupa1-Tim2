@@ -355,6 +355,7 @@ namespace Earn_Learn.Controllers
                 .ToListAsync();
 
             var terminPredmeti = new Dictionary<int, string>();
+            var cijeneTermina = new Dictionary<int, double>();
             foreach (var t in termini)
             {
                 if (t.idPredmeta.HasValue)
@@ -362,10 +363,25 @@ namespace Earn_Learn.Controllers
                     var p = await _context.Predmet.FindAsync(t.idPredmeta.Value);
                     terminPredmeti[t.id] = p?.naziv ?? "—";
                 }
+
+                double cijena = t.cijena;
+                var dan = t.datumIVrijeme.DayOfWeek;
+
+                if (dan == DayOfWeek.Saturday || dan == DayOfWeek.Sunday)
+                    cijena *= 1.20;
+
+                if (t.tipInstrukcija == TipInstrukcija.Online)
+                    cijena *= 0.90;
+
+                if (t.datumIVrijeme <= DateTime.Now.AddHours(24))
+                    cijena *= 0.85;
+
+                cijeneTermina[t.id] = Math.Round(cijena, 2);
             }
 
             ViewBag.Tutor = tutor;
             ViewBag.TerminPredmeti = terminPredmeti;
+            ViewBag.CijeneTermina = cijeneTermina;
             return View(termini);
         }
 
