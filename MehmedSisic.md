@@ -62,8 +62,6 @@ Metoda je proširena izračunom cijene svakog termina: vikend doplata (+20 %), p
 | 22 | `ViewBag`, `return View(termini)` | →23 |
 | 23 | kraj |  |
 
-Broj čvorova je N = 23, broj grana E = 34, pa je V(G) = E − N + 2 = **13**.
-
 * **Raspisane putanje u kontrolnom grafu:** zbog petlje je broj svih mogućih putanja neograničen, pa su navedene nezavisne (bazne) putanje.
 
 | Putanja | Čvorovi | Slučaj |
@@ -131,21 +129,22 @@ Broj čvorova je N = 23, broj grana E = 34, pa je V(G) = E − N + 2 = **13**.
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** BenchmarkDotNet 0.15.8 (broj iteracija određuje automatski), SQLite baza u memoriji sa 100 termina.
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `9d8f78b` | Početno stanje metode | `[vrijeme]` | `[memorija]` | 16 | 46 |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `9d8f78b` | Početno stanje metode | 5,335 ms | 396,09 KB | 16 | 46 |
+| **1. Jedan upit za predmete** | `bdf9d96` | `FindAsync` u petlji zamijenjen je jednim upitom prije petlje i pretragom u rječniku. | 2,412 ms | 222,77 KB | 15 | 44 |
+| **2. Izdvajanje iz petlje i početni kapacitet** | `a4f781a` | `DateTime.Now.AddHours(24)` računa se jednom prije petlje, a rječnicima je zadan početni kapacitet. | 2,279 ms | 208,96 KB | 15 | 44 |
+| **3. `AsNoTracking`** | `e694c5a` | Isključeno je praćenje objekata za upite koji samo čitaju termine i predmete. | 1,602 ms | 143,94 KB | 15 | 44 |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `e694c5a`
+
+ **Kratka analiza (maksimalno 4 rečenice):** Vrijeme je smanjeno s 5,335 ms na 1,602 ms (oko 3,3 puta), a alocirana memorija s 396,09 KB na 143,94 KB (za oko 64 %), pri čemu su najviše doprinijeli jedan upit za predmete i `AsNoTracking`. Druga tehnika smanjila je memoriju za oko 6 %, dok je razlika u vremenu mala i približna grešci mjerenja. McCabe metrika pala je sa 16 na 15 jer je izraz `p?.naziv ?? "—"` zamijenjen izrazom sa samo `??`. Indeks održavanja pao je sa 46 na 44 jer metoda sada ima više linija koda (54–55 umjesto 48) i veći coupling (32 umjesto 29).
 
 ---
 
