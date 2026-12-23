@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Earn_Learn.Controllers
 {
     [RoleOnly(Uloga.Student)]
-    public class StudentController : Controller
+    public partial class StudentController : Controller
     {
         private readonly UserManager<Korisnik> _userManager;
         private readonly ApplicationDbContext _context;
