@@ -89,31 +89,43 @@ Broj čvorova je N = 23, broj grana E = 34, pa je V(G) = E − N + 2 = **13**.
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `182c596`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
 | :--- | :---: | :--- | :---: |
-| **Statement coverage** | `[Da/Ne]` | `[npr. /]` |  
-| **Branch (Decision) coverage** | `[Da/Ne]` | `[npr. /]` |  |
-| **Condition coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **MCDC coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Loop coverage** | `[Da/Ne]` | `[npr. Nema petlji]` | |
-| **Data flow coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Path coverage** | `[Da/Ne]` | `[npr. Beskonačan broj puteva zbog petlje]` |  |
+| **Statement coverage** | Da | / | `Statement_SveNaredbePetlje_RacunaCijenu`, `Statement_Vikend_DodajeDoplatu` |
+| **Branch (Decision) coverage** | Da | / | `Branch_NijePrijavljen_…`, `Branch_TutorNePostoji_…`, `Branch_BezPopustaIDoplate_…` (uz Statement testove) |
+| **Condition coverage** | Da | / | 7 metoda `Condition_…` |
+| **MCDC coverage** | Da | / | `Mcdc_ProvjeraPristupa`, `Mcdc_ProvjeraTutora`, `Mcdc_Vikend` |
+| **Loop coverage** | Da | / | `Loop_RazlicitBrojTermina` (0, 1, 2, 10) |
+| **Data flow coverage** | Da | / | 4 metode `DataFlow_…` |
+| **Path coverage** | Da | Zbog petlje je broj svih putanja neograničen, pa se testiraju bazne putanje. | `Path_P6_…`, `Path_P8_…` (ostale bazne putanje pokrivaju testovi iz tabele 2.2) |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `NazivTesta_1` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 4 -> 8]` |
-| **TC-02** | `NazivTesta_2` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 3 -> 5 -> 8]` |
-| **TC-03** | `[...]` | `[...]` | `[...]` | `[...]` |
+| **TC-01** | `Branch_NijePrijavljen_PristupOdbijen` | korisnik `null` | PristupOdbijen | P1: 1-4-23 |
+| **TC-02** | `Condition_SystemManager_PristupOdbijen` | uloga SystemManager | PristupOdbijen | P2: 1-2-3-4-23 |
+| **TC-03** | `Branch_TutorNePostoji_NotFound` | Student, id „nema“ | NotFound | P3: 1-2-5-7-23 |
+| **TC-04** | `Condition_Tutor_ProlaziProvjeru` | Tutor, id „nema“ | NotFound | P4: 1-2-3-5-7-23 |
+| **TC-05** | `Condition_TrazeniNijeTutor_NotFound` | id studenta „s2“ | NotFound | P5: 1-2-5-6-7-23 |
+| **TC-06** | `Path_P6_NemaTermina` | tutor bez termina | prazna lista | P6: 1-2-5-6-8-9-22-23 |
+| **TC-07** | `Branch_BezPopustaIDoplate_OsnovnaCijena` | srijeda, uživo, 100 KM | 100 | P7: 1-2-5-6-8-9-10-14-15-17-19-21-9-22-23 |
+| **TC-08** | `Path_P8_PredmetPostoji` | termin s predmetom „Fizika“ | „Fizika“, 100 | P8: 1-2-5-6-8-9-10-11-12-14-15-17-19-21-9-22-23 |
+| **TC-09** | `Condition_PredmetNePostoji_Crtica` | `idPredmeta = 99` | „—“ | P9: 1-2-5-6-8-9-10-11-13-14-15-17-19-21-9-22-23 |
+| **TC-10** | `Statement_Vikend_DodajeDoplatu` | subota, uživo | 120 | P10: 1-2-5-6-8-9-10-14-16-17-19-21-9-22-23 |
+| **TC-11** | `Mcdc_Vikend (nedjelja)` | nedjelja, uživo | 120 | P11: 1-2-5-6-8-9-10-14-15-16-17-19-21-9-22-23 |
+| **TC-12** | `DataFlow_PocetnaPaOnline` | srijeda, online | 90 | P12: 1-2-5-6-8-9-10-14-15-17-18-19-21-9-22-23 |
+| **TC-13** | `DataFlow_LastMinute` | za 2 h, uživo | 85 (vikendom 102) | P13: 1-2-5-6-8-9-10-14-15-17-19-20-21-9-22-23 |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
+  ![Test Runner](dodatak_izvjestaju/mehmed_sisic/test_runner.png)
+
+![Code Coverage](dodatak_izvjestaju/mehmed_sisic/code_coverage.png)
 
 ---
 
