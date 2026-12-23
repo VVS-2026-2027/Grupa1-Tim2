@@ -18,6 +18,7 @@ namespace Earn_Learn.Tests
         [DataRow(1)]
         [DataRow(2)]
         [DataRow(3)]
+        [DataRow(4)]
         public async Task Tuning_IstiRezultatKaoOriginal(int verzija)
         {
             var opcije = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -51,7 +52,8 @@ namespace Earn_Learn.Tests
             {
                 1 => novi.OdaberiTermin1("t1"),
                 2 => novi.OdaberiTermin2("t1"),
-                _ => novi.OdaberiTermin3("t1")
+                3 => novi.OdaberiTermin3("t1"),
+                _ => novi.OdaberiTerminRefaktorisano("t1")
             });
 
             CollectionAssert.AreEqual(
