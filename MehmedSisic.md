@@ -150,26 +150,28 @@ Metoda je proširena izračunom cijene svakog termina: vikend doplata (+20 %), p
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `3e469f4`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | Replace Magic Number | Data Level: Replace a magic number with a named constant | Uvedene konstante za koeficijente, broj sati i naziv nepoznatog predmeta. |
+| **2.** | Extract Boolean Function | Statement Level: Move a complex boolean expression into a well-named boolean function | Uslovi izdvojeni u `SmijeBiratiTermin`, `JeTutor` i `JeVikend`. |
+| **3.** | Extract Method | Routine Level: Extract a routine | Upiti izdvojeni u `DohvatiSlobodneTermine` i `DohvatiPredmeteTermina`. |
+| **4.** | Move Method | Class Interface: Move a routine to another class | Izračun cijene premješten u klasu `CjenovnikTermina`. |
+| **5.** | Substitute Algorithm | Routine Level: Substitute a simple algorithm for a complex algorithm | `foreach` petlja zamijenjena LINQ izrazom `ToDictionary`. |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | 15 | 3 | -12 |
+| **Broj linija koda (LOC)** | 55 | 16 | -39 |
+| **Indeks održavanja (MI)** | 44 | 63 | +19 |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+  ![Code Metrics nakon refaktoringa](dodatak_izvjestaju/mehmed_sisic/code_metrics_final.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** Metoda je sada kratak pregled koraka (provjera pristupa, dohvat podataka, izračun cijene), pa je znatno čitljivija, a coupling je pao sa 32 na 15. Kompleksnost nije nestala iz sistema, nego je raspoređena u manje metode s jednom odgovornošću, koje je lakše testirati i mijenjati. Ponašanje je ostalo isto, što potvrđuju test ekvivalentnosti i svih 828 testova.
