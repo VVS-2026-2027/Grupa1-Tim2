@@ -5,7 +5,7 @@
 
 | Ime i prezime | Broj indeksa | GitHub korisničko ime |
 | :--- | :---: | :--- |
-| Rasim Ćesko | [broj] | rcesko1 |
+| Rasim Ćesko | 19743 | rcesko1 |
 | Mehmed Sisic | [broj] | [username] |
 | Sunita Tahirovic | [broj] | [username] |
 | Hana Hodzic | [broj] | [username] |
@@ -110,26 +110,26 @@
 
 | Request | HTTP metoda | Endpoint | Funkcionalnost (GitHub issue) | Šta testovi provjeravaju |
 | :--- | :---: | :--- | :---: | :--- |
-| Registracija | POST | `/users` | Registracija [#] | status 201, token vraćen |
-| Registracija - postojeći email | POST | `/users` | Registracija [#] | status 400 |
-| Login | POST | `/users/login` | Prijava [#] | status 200, token vraćen |
-| Login - pogrešna lozinka | POST | `/users/login` | Prijava [#] | status 401 |
-| Profil | GET | `/users/me` | Profil [#] | status 200, email odgovara |
-| Izmjena profila | PATCH | `/users/me` | Profil [#] | status 200, ime izmijenjeno |
-| Profil bez tokena | GET | `/users/me` | Profil [#] | status 401 |
-| Dodaj kontakt | POST | `/contacts` | Dodavanje kontakta [#] | status 201, ID vraćen |
-| Dodaj kontakt - bez imena | POST | `/contacts` | Dodavanje kontakta [#] | status 400 |
-| Dodaj kontakt - bez tokena | POST | `/contacts` | Dodavanje kontakta [#] | status 401 |
-| Lista kontakata | GET | `/contacts` | Pregled kontakata [#] | status 200, lista sadrži novi kontakt |
-| Jedan kontakt | GET | `/contacts/{id}` | Pregled kontakata [#] | status 200, tačno ime |
-| Potpuna izmjena | PUT | `/contacts/{id}` | Izmjena kontakta [#] | status 200, ime izmijenjeno |
-| Djelimična izmjena | PATCH | `/contacts/{id}` | Izmjena kontakta [#] | status 200, prezime izmijenjeno |
-| Obriši kontakt | DELETE | `/contacts/{id}` | Brisanje kontakta [#] | status 200 |
-| Obrisani kontakt ne postoji | GET | `/contacts/{id}` | Brisanje kontakta [#] | status 404 |
-| Logout | POST | `/users/logout` | Odjava [#] | status 200 |
-| Token ne važi nakon logouta | GET | `/users/me` | Odjava [#] | status 401 |
-| Ponovni login | POST | `/users/login` | Prijava [#] | status 200, token vraćen |
-| Obriši korisnika | DELETE | `/users/me` | Brisanje korisnika [#] | status 200 |
+| Registracija | POST | `/users` | Registracija [#39] | status 201, token vraćen |
+| Registracija - postojeći email | POST | `/users` | Registracija [#39] | status 400 |
+| Login | POST | `/users/login` | Prijava [#40] | status 200, token vraćen |
+| Login - pogrešna lozinka | POST | `/users/login` | Prijava [#40] | status 401 |
+| Profil | GET | `/users/me` | Profil [#41] | status 200, email odgovara |
+| Izmjena profila | PATCH | `/users/me` | Profil [#41] | status 200, ime izmijenjeno |
+| Profil bez tokena | GET | `/users/me` | Profil [#41] | status 401 |
+| Dodaj kontakt | POST | `/contacts` | Dodavanje kontakta [#42] | status 201, ID vraćen |
+| Dodaj kontakt - bez imena | POST | `/contacts` | Dodavanje kontakta [#42] | status 400 |
+| Dodaj kontakt - bez tokena | POST | `/contacts` | Dodavanje kontakta [#42] | status 401 |
+| Lista kontakata | GET | `/contacts` | Pregled kontakata [#43] | status 200, lista sadrži novi kontakt |
+| Jedan kontakt | GET | `/contacts/{id}` | Pregled kontakata [#43] | status 200, tačno ime |
+| Potpuna izmjena | PUT | `/contacts/{id}` | Izmjena kontakta [#44] | status 200, ime izmijenjeno |
+| Djelimična izmjena | PATCH | `/contacts/{id}` | Izmjena kontakta [#44] | status 200, prezime izmijenjeno |
+| Obriši kontakt | DELETE | `/contacts/{id}` | Brisanje kontakta [#45] | status 200 |
+| Obrisani kontakt ne postoji | GET | `/contacts/{id}` | Brisanje kontakta [#45] | status 404 |
+| Logout | POST | `/users/logout` | Odjava [#46] | status 200 |
+| Token ne važi nakon logouta | GET | `/users/me` | Odjava [#46] | status 401 |
+| Ponovni login | POST | `/users/login` | Prijava [#40] | status 200, token vraćen |
+| Obriši korisnika | DELETE | `/users/me` | Brisanje korisnika [#47] | status 200 |
 
 Ukupno: 20 zahtjeva, 30 provjera (assertions), 0 neuspjelih.
 
