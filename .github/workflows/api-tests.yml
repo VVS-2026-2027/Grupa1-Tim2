@@ -1,0 +1,14 @@
+name: API testovi
+on:
+  workflow_dispatch:
+jobs:
+  postman:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instaliraj Postman CLI
+        run: curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
+      - name: Prijava
+        run: postman login --with-api-key "${{ secrets.POSTMAN_API_KEY }}"
+      - name: Pokreni kolekciju
+        run: postman collection run postman/contact-list.postman_collection.json
