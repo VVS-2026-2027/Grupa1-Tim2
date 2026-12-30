@@ -6,9 +6,9 @@
 | Ime i prezime | Broj indeksa | GitHub korisničko ime |
 | :--- | :---: | :--- |
 | Rasim Ćesko | 19743 | rcesko1 |
-| Mehmed Sisic | [broj] | [username] |
-| Sunita Tahirovic | [broj] | [username] |
-| Hana Hodzic | [broj] | [username] |
+| Mehmed Šišić | 19738 | msisic2 |
+| Sunita Tahirović | 19509 | stahirovic |
+| Hana Hodžić | 19720 | hhodzic9 |
 
 * **Testirana aplikacija (UI, zadaci 1 i 2):** Sweet Shop – https://sweetshop.vivrichards.co.uk/
 * **Testirana aplikacija (API i load, zadaci 3 i 4):** Contact List App – https://thinking-tester-contact-list.herokuapp.com/
