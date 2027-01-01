@@ -20,42 +20,81 @@
 
 **Kratki opis (maksimalno 4 rečenice):** Sweet Shop je demo web prodavnica slatkiša s namjerno ubačenim greškama, namijenjena testerima za vježbu. Contact List App je aplikacija u kojoj se registrovani korisnik prijavljuje i upravlja svojim kontaktima, a koristi se za učenje testiranja. Druga aplikacija je uzeta za API i load testiranje jer Sweet Shop za to nije pogodan.
 
-### 0.1. Testirane funkcionalnosti
-
-| Funkcionalnost | GitHub issue | Pokrivena testovima (Testiny ID) |
-| :--- | :---: | :--- |
-| [funkcionalnost] | [#] | [TC-...] |
-
----
-
 ## 1. Funkcionalno black-box testiranje (Testiny)
 
-* **Link na test plan:** [link]
-* **Link na test run:** [link]
+Za funkcionalno testiranje odabrana je aplikacija Sweet Shop, demo web prodavnica slatkiša. Testiranje je provedeno black-box pristupom, bez uvida u izvorni kod aplikacije. Testni slučajevi definisani su na osnovu dostupnih funkcionalnosti aplikacije, a zatim organizovani u testni plan i izvršeni kroz Testiny.
 
-### 1.1. Testni slučajevi
+- **Link na test plan:** https://app.testiny.io/SS/testplans
+- **Link na test run:** https://app.testiny.io/SS/testruns/tr/1
 
-| Testiny ID | Naziv testnog slučaja | Tehnika black-box testiranja | Funkcionalnost (GitHub issue) | Rezultat izvršavanja | Prijavljeni bug |
-| :---: | :--- | :--- | :---: | :---: | :---: |
-| [TC-1] | [naziv] | [tehnika] | [#] | [Passed/Failed] | [# / -] |
+### 1.1. Testirani slučajevi
 
-### 1.2. Primjena tehnika
+Ukupno je definisano i izvršeno 19 funkcionalnih testnih slučajeva.
 
-| Tehnika | Funkcionalnost | Klase / granice / uslovi / stanja | Testiny ID |
-| :--- | :--- | :--- | :---: |
-| [tehnika] | [funkcionalnost] | [klase/granice] | [TC-...] |
+| Testiny ID | Naziv testnog slučaja | Rezultat |
+| :---: | :--- | :---: |
+| TC-1 | Prijava s ispravnim podacima | Passed |
+| TC-2 | Prijava s pogrešnom lozinkom | Failed |
+| TC-3 | Prijava s neispravnom e-mail adresom | Passed |
+| TC-4 | Prikaz korisničkog dashboarda | Passed |
+| TC-5 | Prikaz prethodnih narudžbi | Passed |
+| TC-6 | Pregled dostupnih slatkiša | Passed |
+| TC-7 | Dodavanje proizvoda u korpu | Passed |
+| TC-8 | Dodavanje više proizvoda u korpu | Passed |
+| TC-9 | Prikaz ukupne cijene korpe | Failed |
+| TC-10 | Uklanjanje pojedinačnog proizvoda | Passed |
+| TC-11 | Pražnjenje kompletne korpe | Passed |
+| TC-12 | Odabir besplatnog preuzimanja | Passed |
+| TC-13 | Odabir standardne dostave | Passed |
+| TC-14 | Unos neispravnog promo koda | Passed |
+| TC-15 | Slanje forme s neispravnim podacima | Passed |
+| TC-16 | Uspješno kreiranje narudžbe | Passed |
+| TC-17 | Kreiranje narudžbe s praznom korpom | Failed |
+| TC-18 | Slanje pitanja Sweetie chatbotu | Failed |
+| TC-19 | Evidentiranje nove narudžbe na dashboardu | Failed |
 
-### 1.3. Prijavljeni bugovi
+### 1.2. Primijenjene tehnike black-box testiranja
 
-| GitHub issue | Naslov | Ozbiljnost | Testiny ID |
-| :---: | :--- | :---: | :---: |
-| [#] | [naslov] | [Kritična/Visoka/Srednja/Niska] | [TC-...] |
+| Tehnika | Funkcionalnost | Testiny ID |
+| :--- | :--- | :---: |
+| Particioniranje ekvivalencije | Prijava korisnika | TC-1, TC-2, TC-3 |
+| Particioniranje ekvivalencije | Validacija promo koda | TC-14 |
+| Particioniranje ekvivalencije | Validacija podataka za narudžbu | TC-15 |
+| Pozitivno testiranje | Dodavanje proizvoda i kreiranje narudžbe | TC-7, TC-8, TC-16 |
+| Negativno testiranje | Kreiranje narudžbe s praznom korpom | TC-17 |
+| Provjera obračuna | Izračun ukupne cijene korpe | TC-9 |
+| Testiranje stanja aplikacije | Evidentiranje narudžbi na dashboardu | TC-4, TC-5, TC-19 |
 
-### 1.4. Dokaz izvršavanja
-**Screenshot pregleda test runa u Testinyju:**
+### 1.3. Prijavljeni nedostaci
 
-(slika)
+Tokom izvršavanja testnih slučajeva identifikovano je pet nedostataka, koji su evidentirani kao GitHub issues s oznakom `bug`.
 
+| Testiny ID | Naziv nedostatka | Opis |
+| :---: | :--- | :--- |
+| TC-2 | Prijava omogućena s pogrešnom lozinkom | Sistem omogućava prijavu korisnika i kada je unesena pogrešna lozinka. |
+| TC-9 | Pogrešan izračun ukupne cijene korpe | Prikazana ukupna cijena ne odgovara zbiru cijena proizvoda i troška dostave. |
+| TC-17 | Kreiranje narudžbe s praznom korpom | Sistem omogućava kreiranje narudžbe iako korpa ne sadrži proizvode. |
+| TC-18 | Chatbot ne odgovara na korisničke poruke | Nakon slanja poruke chatbot prikazuje obavještenje da trenutno ne može odgovoriti. |
+| TC-19 | Nova narudžba nije evidentirana na dashboardu | Nakon kreiranja narudžbe i ponovne prijave, broj narudžbi i ukupna potrošnja na dashboardu ostaju nepromijenjeni. |
+
+### 1.4. Rezultati izvršavanja
+
+Test Run u Testinyju obuhvata ukupno 19 testnih slučajeva. Svi testni slučajevi su izvršeni, pri čemu je 14 testova uspješno prošlo, dok je 5 testova označeno kao neuspješno zbog uočenih nedostataka u aplikaciji.
+
+| Rezultat | Broj testova | Procenat |
+| :--- | :---: | :---: |
+| Passed | 14 | 74% |
+| Failed | 5 | 26% |
+| Blocked | 0 | 0% |
+| Skipped | 0 | 0% |
+| Not Run | 0 | 0% |
+| **Ukupno** | **19** | **100%** |
+
+### 1.5. Dokaz izvršavanja
+
+Na slici je prikazan završeni Test Run u Testinyju, sa pregledom rezultata svih 19 testnih slučajeva.
+
+![Rezultati funkcionalnog testiranja u Testinyju](dodatak_izvjestaju/test_run.png)
 ---
 
 ## 2. Automatizacija testova
