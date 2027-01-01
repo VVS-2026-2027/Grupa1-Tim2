@@ -118,15 +118,23 @@ Na slici je prikazan završeni Test Run u Testinyju, sa pregledom rezultata svih
 | TC-11 | TC-11 Pražnjenje kompletne korpe | Passed |
 | TC-12 | TC-12 Odabir besplatnog preuzimanja | Passed |
 | TC-13 | TC-13 Odabir standardne dostave | Passed |
+| TC-14 | TC-14 Unos neispravnog promo koda | Passed |
+| TC-15 | TC-15 Slanje forme s neispravnim podacima | Passed |
+| TC-16 | TC-16 Uspješno kreiranje narudžbe | Passed |
+| TC-17 | TC-17 Kreiranje narudžbe s praznom korpom | Failed |
+| TC-18 | TC-18 Slanje pitanja Sweetie chatbotu | Failed |
+| TC-19 | TC-19 Evidentiranje nove narudžbe na dashboardu | Failed |
 
 **Screenshot izvršavanja test suitea:**
 
 ![Selenium IDE](dodatak_izvjestaju/selenium-ide.png)
 
+![Selenium IDE, nastavak](dodatak_izvjestaju/selenium-ide-2.png)
+
 ### 2.2. NUnit Selenium
 
 * **Putanja do NUnit projekta:** `/nunit/SweetShopTests`
-* **Commit hash sa implementiranim testovima:** `3341138`
+* **Commit hash sa implementiranim testovima:** `2eec9f8`
 
 | Testiny ID | Naziv test metode (Klasa.Metoda) | Rezultat izvršavanja |
 | :---: | :--- | :---: |
@@ -143,12 +151,18 @@ Na slici je prikazan završeni Test Run u Testinyju, sa pregledom rezultata svih
 | TC-11 | BasketTests.TC_11_Praznjenje | Passed |
 | TC-12 | BasketTests.TC_12_Preuzimanje | Passed |
 | TC-13 | BasketTests.TC_13_StandardnaDostava | Passed |
+| TC-14 | CheckoutTests.TC_14_NeispravanPromoKod | Passed |
+| TC-15 | CheckoutTests.TC_15_NeispravniPodaci | Passed |
+| TC-16 | CheckoutTests.TC_16_UspjesnaNarudzba | Passed |
+| TC-17 | CheckoutTests.TC_17_PraznaKorpa | Failed |
+| TC-18 | CheckoutTests.TC_18_Chatbot | Failed |
+| TC-19 | CheckoutTests.TC_19_NarudzbaNaDashboardu | Failed |
 
 ### 2.3. Primijenjeni dizajn paterni
 
 | Patern | Klasa / klase u kodu | Uloga u projektu (1 rečenica) |
 | :--- | :--- | :--- |
-| **Page Object Model** | BasePage, LoginPage, DashboardPage, SweetsPage, BasketPage | Lokatori i akcije svake stranice izdvojeni su iz testova. |
+| **Page Object Model** | BasePage, LoginPage, DashboardPage, SweetsPage, BasketPage, CheckoutPage, ChatPage | Lokatori i akcije svake stranice izdvojeni su iz testova. |
 | **Singleton** | Driver | Osigurava da u jednom trenutku postoji samo jedna instanca WebDrivera. |
 
 ### 2.4. Dokaz izvršavanja
@@ -157,7 +171,7 @@ Na slici je prikazan završeni Test Run u Testinyju, sa pregledom rezultata svih
 ![Test Explorer](dodatak_izvjestaju/nunit.png)
 
 ### 2.5. Diskusija
-Selenium IDE je brži za pravljenje jednostavnih testova, ali je njegova komanda `type` u novom Firefoxu prijavljivala grešku, pa je unos zamijenjen skriptom. NUnit traži više koda, ali se zahvaljujući POM paternu lakše održava. Oba pristupa dala su iste rezultate: 11 testova prolazi, a TC-2 i TC-9 padaju zbog grešaka u aplikaciji.
+Selenium IDE je brži za pravljenje jednostavnih testova, ali je njegova komanda `type` u novom Firefoxu prijavljivala grešku, pa je unos zamijenjen skriptom. NUnit traži više koda, ali se zahvaljujući POM paternu lakše održava. Oba pristupa dala su iste rezultate: 14 testova prolazi, a TC-2, TC-9, TC-17, TC-18 i TC-19 padaju zbog grešaka u aplikaciji.
 
 ---
 
