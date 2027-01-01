@@ -881,15 +881,523 @@
           "value": ""
         }
       ]
+    },
+    {
+      "id": "9a420e65-d142-485e-8c72-d328be5cf12b",
+      "name": "TC-14 Unos neispravnog promo koda",
+      "commands": [
+        {
+          "id": "92ec848a-4513-440b-8518-abb1498b8306",
+          "comment": "",
+          "command": "open",
+          "target": "/about",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6b24afd2-0a42-400b-b8e3-f12ecdb43e7b",
+          "comment": "",
+          "command": "runScript",
+          "target": "window.localStorage.clear(); window.sessionStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a092ef79-7600-419b-abe2-be28924a6958",
+          "comment": "",
+          "command": "open",
+          "target": "/sweets",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2aab65f2-b585-4286-bb58-cfcc76792ef1",
+          "comment": "",
+          "command": "click",
+          "target": "css=.addItem[data-id='1']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5cbfab86-777d-4334-af03-3995c7aee871",
+          "comment": "",
+          "command": "open",
+          "target": "/basket",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "43c8b768-3416-424d-9622-5542d7e33790",
+          "comment": "",
+          "command": "runScript",
+          "target": "document.getElementById('promoCodeInput').value='INVALID123';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3227d287-69b1-4340-88a1-78b242ce81da",
+          "comment": "",
+          "command": "click",
+          "target": "css=#promoForm button[type='submit']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "08133092-7b34-46db-ac25-f4d58df969bd",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=#promoCodeInput.is-invalid",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "0ee3d675-4542-45fb-a142-64e70fb85554",
+      "name": "TC-15 Slanje forme s neispravnim podacima",
+      "commands": [
+        {
+          "id": "adcb089f-548e-4723-93e7-d6cca910bfde",
+          "comment": "",
+          "command": "open",
+          "target": "/about",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "57e2df82-c0dc-43f1-bd78-96171b21db9f",
+          "comment": "",
+          "command": "runScript",
+          "target": "window.localStorage.clear(); window.sessionStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "78c3de91-4cb2-4f6e-8415-b78d02502087",
+          "comment": "",
+          "command": "open",
+          "target": "/sweets",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9a0092f4-f15a-4a45-b4b0-58105f05aecf",
+          "comment": "",
+          "command": "click",
+          "target": "css=.addItem[data-id='1']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8331b8aa-4917-4431-850a-828cf68a9b7a",
+          "comment": "",
+          "command": "open",
+          "target": "/basket",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "837f2b8d-23c9-4b14-adf8-4c4f7b13185e",
+          "comment": "",
+          "command": "runScript",
+          "target": "var v={name:'Test',email:'neispravan',address:'Testna 1',zip:'71000','cc-name':'Test Test','cc-number':'4111111111111111','cc-expiration':'12/30','cc-cvv':'123'}; document.querySelectorAll('form.needs-validation input').forEach(function(e){e.value=v[e.id];});",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9d77b192-882d-49f1-a008-2bfcca27acc5",
+          "comment": "",
+          "command": "click",
+          "target": "css=form.needs-validation button[type='submit']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "66f14427-66c7-4d7c-bf48-71aae7e53779",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=form.was-validated",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5417fb45-8d8d-4797-aef9-ad58fbc337a7",
+          "comment": "",
+          "command": "pause",
+          "target": "2000",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2f8b4729-eec7-41f3-ae71-b1a982fb7356",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//div[contains(.,'has been placed') and contains(@class,'alert')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "b653d463-a9f8-4eff-900b-4a1a8cddf595",
+      "name": "TC-16 Uspješno kreiranje narudžbe",
+      "commands": [
+        {
+          "id": "846ffc19-2b0d-4d09-bd41-9c550df2e1ea",
+          "comment": "",
+          "command": "open",
+          "target": "/about",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "16355bb9-92d8-49b3-912d-cfc3bc211133",
+          "comment": "",
+          "command": "runScript",
+          "target": "window.localStorage.clear(); window.sessionStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f1f596a3-8146-47d7-92c8-c6ee40cce03a",
+          "comment": "",
+          "command": "open",
+          "target": "/sweets",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "52b6182e-c8f2-4dac-b7f0-a8dd02d033ad",
+          "comment": "",
+          "command": "click",
+          "target": "css=.addItem[data-id='1']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "831d7f7a-300d-4cb4-8cda-78d9d58f117d",
+          "comment": "",
+          "command": "open",
+          "target": "/basket",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ba5a16aa-4ca4-4e0f-a6ab-dc2bf3450e97",
+          "comment": "",
+          "command": "runScript",
+          "target": "var v={name:'Test',email:'test@test.com',address:'Testna 1',zip:'71000','cc-name':'Test Test','cc-number':'4111111111111111','cc-expiration':'12/30','cc-cvv':'123'}; document.querySelectorAll('form.needs-validation input').forEach(function(e){e.value=v[e.id];});",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9d77b192-882d-49f1-a008-2bfcca27acc5",
+          "comment": "",
+          "command": "click",
+          "target": "css=form.needs-validation button[type='submit']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "13c7c9b7-bd60-4594-91a7-0b00169c03b6",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//div[contains(.,'has been placed') and contains(@class,'alert')]",
+          "targets": [],
+          "value": "5000"
+        }
+      ]
+    },
+    {
+      "id": "81442e10-b92a-4a96-be3e-2868d9b81d5b",
+      "name": "TC-17 Kreiranje narudžbe s praznom korpom",
+      "commands": [
+        {
+          "id": "b79e46e5-333b-422c-b1a4-02670c6db880",
+          "comment": "",
+          "command": "open",
+          "target": "/about",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a65a6253-a5be-4337-9894-f525bf06b4c7",
+          "comment": "",
+          "command": "runScript",
+          "target": "window.localStorage.clear(); window.sessionStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3075c1a0-6ffc-4fd5-96b6-9ead0282ae37",
+          "comment": "",
+          "command": "open",
+          "target": "/sweets",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4f78e4b1-de4b-4311-92ab-5cf5a46337d3",
+          "comment": "",
+          "command": "open",
+          "target": "/basket",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "53b9e2c9-2e7a-47ba-a0f2-dc5d501a1948",
+          "comment": "",
+          "command": "runScript",
+          "target": "var v={name:'Test',email:'test@test.com',address:'Testna 1',zip:'71000','cc-name':'Test Test','cc-number':'4111111111111111','cc-expiration':'12/30','cc-cvv':'123'}; document.querySelectorAll('form.needs-validation input').forEach(function(e){e.value=v[e.id];});",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9d77b192-882d-49f1-a008-2bfcca27acc5",
+          "comment": "",
+          "command": "click",
+          "target": "css=form.needs-validation button[type='submit']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5417fb45-8d8d-4797-aef9-ad58fbc337a7",
+          "comment": "",
+          "command": "pause",
+          "target": "2000",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2f8b4729-eec7-41f3-ae71-b1a982fb7356",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//div[contains(.,'has been placed') and contains(@class,'alert')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "8789f63b-91fa-4964-a27e-3a9254a16420",
+      "name": "TC-18 Slanje pitanja Sweetie chatbotu",
+      "commands": [
+        {
+          "id": "10342c40-24de-427b-867e-7fd0d3c0606a",
+          "comment": "",
+          "command": "open",
+          "target": "/about",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "93c2fe8e-293a-4da4-8417-36470f8032d3",
+          "comment": "",
+          "command": "runScript",
+          "target": "window.localStorage.clear(); window.sessionStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "bd7bed19-77b3-406d-8efa-205d9a8a017a",
+          "comment": "",
+          "command": "open",
+          "target": "/sweets",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "64886d74-92cf-4e43-8002-460987c28e07",
+          "comment": "",
+          "command": "click",
+          "target": "id=sweetChatLauncher",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a0d070a4-0d0c-44be-aaaf-05c828bb2874",
+          "comment": "",
+          "command": "assertEditable",
+          "target": "id=sweetChatInput",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "87f9b4fc-1db9-4687-8ad4-3018c435e039",
+          "comment": "",
+          "command": "runScript",
+          "target": "document.getElementById('sweetChatInput').value='What sweets do you have?'; document.getElementById('sweetChatForm').requestSubmit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "872524de-369a-4159-aed8-2d8fbc4deb82",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.sweet-chat-message.bot",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "fdda1d49-472d-4f43-9314-04dd9c0c0e30",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//div[contains(@class,'bot') and contains(.,'Sorry')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "5e6ecd12-247b-4252-bdb0-3f1ac257239d",
+      "name": "TC-19 Evidentiranje nove narudžbe na dashboardu",
+      "commands": [
+        {
+          "id": "468b9b41-01eb-4e05-a415-30b7d54dedba",
+          "comment": "",
+          "command": "open",
+          "target": "/about",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "fcfaeecc-e28c-46f8-b93e-89f4c51564b8",
+          "comment": "",
+          "command": "runScript",
+          "target": "window.localStorage.clear(); window.sessionStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7a61755e-a2f6-4bbb-bd54-466b19344188",
+          "comment": "",
+          "command": "open",
+          "target": "/login",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cc9af7d6-2270-46f6-b4ff-49b38910105e",
+          "comment": "",
+          "command": "runScript",
+          "target": "document.getElementById('exampleInputEmail').value='oneorder@sweetshop.local'; document.getElementById('exampleInputPassword').value='qwerty';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "be0d21c9-fe87-4557-84d1-862ee9d3a82b",
+          "comment": "",
+          "command": "click",
+          "target": "id=btn_login",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3a0cb254-d192-468a-9f97-dde927f620e8",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=accountEmail",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "ebf99bbf-02fa-41e6-9e25-928e12999245",
+          "comment": "",
+          "command": "open",
+          "target": "/sweets",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9cfe0baf-03b4-43c5-bcce-3ed8cf929042",
+          "comment": "",
+          "command": "click",
+          "target": "css=.addItem[data-id='1']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a4f616c0-cb17-4366-a11f-f2421823c394",
+          "comment": "",
+          "command": "open",
+          "target": "/basket",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c9f1319d-805f-419a-8af8-3d4f8ede7ad7",
+          "comment": "",
+          "command": "runScript",
+          "target": "var v={name:'Test',email:'test@test.com',address:'Testna 1',zip:'71000','cc-name':'Test Test','cc-number':'4111111111111111','cc-expiration':'12/30','cc-cvv':'123'}; document.querySelectorAll('form.needs-validation input').forEach(function(e){e.value=v[e.id];});",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9d77b192-882d-49f1-a008-2bfcca27acc5",
+          "comment": "",
+          "command": "click",
+          "target": "css=form.needs-validation button[type='submit']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "13c7c9b7-bd60-4594-91a7-0b00169c03b6",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//div[contains(.,'has been placed') and contains(@class,'alert')]",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "802e0d8f-0346-4c8b-8255-e724c05a2193",
+          "comment": "",
+          "command": "open",
+          "target": "/login",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cc9af7d6-2270-46f6-b4ff-49b38910105e",
+          "comment": "",
+          "command": "runScript",
+          "target": "document.getElementById('exampleInputEmail').value='oneorder@sweetshop.local'; document.getElementById('exampleInputPassword').value='qwerty';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "be0d21c9-fe87-4557-84d1-862ee9d3a82b",
+          "comment": "",
+          "command": "click",
+          "target": "id=btn_login",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3a0cb254-d192-468a-9f97-dde927f620e8",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=accountEmail",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "2a069cdc-f1ac-49f1-81fe-9ba67213c239",
+          "comment": "",
+          "command": "assertText",
+          "target": "id=accountOrderCount",
+          "targets": [],
+          "value": "2"
+        }
+      ]
     }
   ],
   "suites": [
     {
       "id": "70bbb30a-966d-4ceb-9799-7fd39a5ea8a7",
-      "name": "TC-1 do TC-13",
+      "name": "TC-1 do TC-19",
       "persistSession": false,
       "parallel": false,
-      "timeout": 300,
+      "timeout": 600,
       "tests": [
         "f3070f13-8f84-45d2-a222-26d476659fc0",
         "bf4f701c-b83b-4000-bcc1-4c8c7b07ae62",
@@ -903,7 +1411,13 @@
         "5050beed-91ee-4d4d-8ff6-4fab9babb4be",
         "d8fd0aad-6489-42d6-bada-6d76aa61d296",
         "352af2d3-7692-481d-a83f-d5e67714975e",
-        "559a4407-96ed-4292-9f2a-120c8b7cb047"
+        "559a4407-96ed-4292-9f2a-120c8b7cb047",
+        "9a420e65-d142-485e-8c72-d328be5cf12b",
+        "0ee3d675-4542-45fb-a142-64e70fb85554",
+        "b653d463-a9f8-4eff-900b-4a1a8cddf595",
+        "81442e10-b92a-4a96-be3e-2868d9b81d5b",
+        "8789f63b-91fa-4964-a27e-3a9254a16420",
+        "5e6ecd12-247b-4252-bdb0-3f1ac257239d"
       ]
     }
   ],
