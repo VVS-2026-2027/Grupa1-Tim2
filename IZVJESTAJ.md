@@ -102,7 +102,80 @@ Bugovi su identifikovani tokom izvršavanja neuspjelih testnih slučajeva i evid
 
 ![Rezultati funkcionalnog testiranja u Testinyju](dodatak_izvjestaju/test_run.png)
 
-Test Run obuhvata ukupno 19 testnih slučajeva. Svi testni slučajevi su izvršeni, od čega je 14 uspješno prošlo (74%), dok je 5 označeno kao neuspješno (26%).
+Test Run obuhvata ukupno 19 testnih slučajeva. Svi testni slučajevi su izvršeni, od čega je 14 uspješno prošlo (74%), dok je 5 označeno kao neuspješno (26%). 
+
+## 2. Automatizacija testova
+
+### 2.1. Selenium IDE
+
+* **Putanja do .side fajla:** `/selenium-ide/SweetShop.side`
+
+| Testiny ID | Naziv testa u Selenium IDE | Rezultat izvršavanja |
+| :---: | :--- | :---: |
+| TC-1 | TC-1 Prijava s ispravnim podacima | Passed |
+| TC-2 | TC-2 Prijava s pogrešnom lozinkom | Failed |
+| TC-3 | TC-3 Prijava s neispravnom e-mail adresom | Passed |
+| TC-4 | TC-4 Prikaz korisničkog dashboarda | Passed |
+| TC-5 | TC-5 Prikaz prethodnih narudžbi | Passed |
+| TC-6 | TC-6 Pregled dostupnih slatkiša | Passed |
+| TC-7 | TC-7 Dodavanje proizvoda u korpu | Passed |
+| TC-8 | TC-8 Dodavanje više proizvoda u korpu | Passed |
+| TC-9 | TC-9 Prikaz ukupne cijene korpe | Failed |
+| TC-10 | TC-10 Uklanjanje pojedinačnog proizvoda | Passed |
+| TC-11 | TC-11 Pražnjenje kompletne korpe | Passed |
+| TC-12 | TC-12 Odabir besplatnog preuzimanja | Passed |
+| TC-13 | TC-13 Odabir standardne dostave | Passed |
+| TC-14 | TC-14 Unos neispravnog promo koda | Passed |
+| TC-15 | TC-15 Slanje forme s neispravnim podacima | Passed |
+| TC-16 | TC-16 Uspješno kreiranje narudžbe | Passed |
+| TC-17 | TC-17 Kreiranje narudžbe s praznom korpom | Failed |
+| TC-18 | TC-18 Slanje pitanja Sweetie chatbotu | Failed |
+| TC-19 | TC-19 Evidentiranje nove narudžbe na dashboardu | Failed |
+
+**Screenshot izvršavanja test suitea:**
+
+![Selenium IDE](dodatak_izvjestaju/selenium-ide.png)
+
+![Selenium IDE, nastavak](dodatak_izvjestaju/selenium-ide-2.png)
+
+### 2.2. NUnit Selenium
+
+* **Putanja do NUnit projekta:** `/nunit/SweetShopTests`
+* **Commit hash sa implementiranim testovima:** `2eec9f8`
+
+| Testiny ID | Naziv test metode (Klasa.Metoda) | Rezultat izvršavanja |
+| :---: | :--- | :---: |
+| TC-1 | LoginTests.TC_1_IspravnaPrijava | Passed |
+| TC-2 | LoginTests.TC_2_PogresnaLozinka | Failed |
+| TC-3 | LoginTests.TC_3_NeispravanEmail | Passed |
+| TC-4 | LoginTests.TC_4_Dashboard | Passed |
+| TC-5 | LoginTests.TC_5_PrethodneNarudzbe | Passed |
+| TC-6 | BasketTests.TC_6_PregledSlatkisa | Passed |
+| TC-7 | BasketTests.TC_7_DodavanjeProizvoda | Passed |
+| TC-8 | BasketTests.TC_8_ViseProizvoda | Passed |
+| TC-9 | BasketTests.TC_9_UkupnaCijena | Failed |
+| TC-10 | BasketTests.TC_10_Uklanjanje | Passed |
+| TC-11 | BasketTests.TC_11_Praznjenje | Passed |
+| TC-12 | BasketTests.TC_12_Preuzimanje | Passed |
+| TC-13 | BasketTests.TC_13_StandardnaDostava | Passed |
+| TC-14 | CheckoutTests.TC_14_NeispravanPromoKod | Passed |
+| TC-15 | CheckoutTests.TC_15_NeispravniPodaci | Passed |
+| TC-16 | CheckoutTests.TC_16_UspjesnaNarudzba | Passed |
+| TC-17 | CheckoutTests.TC_17_PraznaKorpa | Failed |
+| TC-18 | CheckoutTests.TC_18_Chatbot | Failed |
+| TC-19 | CheckoutTests.TC_19_NarudzbaNaDashboardu | Failed |
+
+### 2.3. Primijenjeni dizajn paterni
+
+| Patern | Klasa / klase u kodu | Uloga u projektu (1 rečenica) |
+| :--- | :--- | :--- |
+| **Page Object Model** | BasePage, LoginPage, DashboardPage, SweetsPage, BasketPage, CheckoutPage, ChatPage | Lokatori i akcije svake stranice izdvojeni su iz testova. |
+| **Singleton** | Driver | Osigurava da u jednom trenutku postoji samo jedna instanca WebDrivera. |
+
+### 2.4. Dokaz izvršavanja
+**Screenshot Test Explorera (svi NUnit testovi):**
+
+![Test Explorer](dodatak_izvjestaju/nunit.png)
 
 ### 2.5. Diskusija
 Selenium IDE je brži za pravljenje jednostavnih testova, ali je njegova komanda `type` u novom Firefoxu prijavljivala grešku, pa je unos zamijenjen skriptom. NUnit traži više koda, ali se zahvaljujući POM paternu lakše održava. Oba pristupa dala su iste rezultate: 14 testova prolazi, a TC-2, TC-9, TC-17, TC-18 i TC-19 padaju zbog grešaka u aplikaciji.
