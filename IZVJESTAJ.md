@@ -142,29 +142,34 @@ Ukupno: 20 zahtjeva, 30 provjera (assertions), 0 neuspjelih.
 
 ## 4. Load testiranje
 
-* **Alat:** [naziv]
+* **Alat:** Grafana k6 (v2.4.0)
+* **Skripta:** `/load-test/contact-list-load-test.js`
+* **Izvještaji alata:** `/load-test/izvjestaj.html` (grafovi), `/load-test/rezultati.txt` (statistika)
 
 ### 4.1. Konfiguracija testa
 
 | Parametar | Vrijednost |
 | :--- | :--- |
-| **Testirani URL / scenarij** | [...] |
-| **Broj virtuelnih korisnika (max)** | [broj] |
-| **Ramp-up** | [npr. 0 → 20 korisnika za 1 min] |
-| **Trajanje testa** | [npr. 3 min] |
+| **Testirani URL / scenarij** | https://thinking-tester-contact-list.herokuapp.com – lista kontakata, dodavanje, pregled i brisanje kontakta, uz pauzu od 1 s nakon svakog koraka |
+| **Broj virtuelnih korisnika (max)** | 20 |
+| **Ramp-up** | 0 → 20 korisnika za 1 min |
+| **Trajanje testa** | 3 min (1 min ramp-up, 1 min 30 s sa 20 korisnika, 30 s ramp-down) |
+| **Kriteriji prolaznosti** | p(95) vremena odziva < 1000 ms, neuspjelih zahtjeva < 1% |
 
 ### 4.2. Rezultati
 
 | Metrika | Vrijednost |
 | :--- | :---: |
-| **Prosječno vrijeme odziva** | [ms] |
-| **Maksimalno vrijeme odziva** | [ms] |
-| **Propusnost (zahtjeva/s)** | [broj] |
-| **Procenat neuspjelih zahtjeva** | [%] |
+| **Prosječno vrijeme odziva** | 142,76 ms |
+| **Maksimalno vrijeme odziva** | 446,18 ms |
+| **95. percentil vremena odziva** | 156,78 ms |
+| **Propusnost (zahtjeva/s)** | 12,98 |
+| **Ukupan broj zahtjeva** | 2430 |
+| **Procenat neuspjelih zahtjeva** | 0% |
 
 **Grafovi (vrijeme odziva i broj korisnika kroz vrijeme):**
 
-(slika)
+![Grafovi load testa](dodatak_izvjestaju/load-test-grafovi.png)
 
 ### 4.3. Analiza rezultata
-**Kratka analiza (maksimalno 4 rečenice):** [analiza]
+**Kratka analiza (maksimalno 4 rečenice):** Oba kriterija su ispunjena: 95% zahtjeva je završeno za najviše 156,78 ms i nijedan od 2430 zahtjeva nije bio neuspješan. Propusnost je rasla zajedno s brojem korisnika i pri 20 korisnika se ustalila na oko 17–18 zahtjeva/s, dok je prosjek od 12,98 niži jer obuhvata i ramp-up i ramp-down. Prosječno vrijeme odziva je pri porastu broja korisnika ostalo na oko 140–160 ms, a povremeni skokovi se vide samo u višim percentilima i nisu vezani za najveće opterećenje. Aplikacija je zato stabilna do 20 istovremenih korisnika, ali njena granica nije određena jer veće opterećenje nije testirano.
