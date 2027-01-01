@@ -101,39 +101,63 @@ Na slici je prikazan završeni Test Run u Testinyju, sa pregledom rezultata svih
 
 ### 2.1. Selenium IDE
 
-* **Putanja do .side fajla:** [/selenium-ide/...]
+* **Putanja do .side fajla:** `/selenium-ide/SweetShop.side`
 
 | Testiny ID | Naziv testa u Selenium IDE | Rezultat izvršavanja |
 | :---: | :--- | :---: |
-| [TC-1] | [TC-1 naziv] | [Passed/Failed] |
+| TC-1 | TC-1 Prijava s ispravnim podacima | Passed |
+| TC-2 | TC-2 Prijava s pogrešnom lozinkom | Failed |
+| TC-3 | TC-3 Prijava s neispravnom e-mail adresom | Passed |
+| TC-4 | TC-4 Prikaz korisničkog dashboarda | Passed |
+| TC-5 | TC-5 Prikaz prethodnih narudžbi | Passed |
+| TC-6 | TC-6 Pregled dostupnih slatkiša | Passed |
+| TC-7 | TC-7 Dodavanje proizvoda u korpu | Passed |
+| TC-8 | TC-8 Dodavanje više proizvoda u korpu | Passed |
+| TC-9 | TC-9 Prikaz ukupne cijene korpe | Failed |
+| TC-10 | TC-10 Uklanjanje pojedinačnog proizvoda | Passed |
+| TC-11 | TC-11 Pražnjenje kompletne korpe | Passed |
+| TC-12 | TC-12 Odabir besplatnog preuzimanja | Passed |
+| TC-13 | TC-13 Odabir standardne dostave | Passed |
 
 **Screenshot izvršavanja test suitea:**
 
-(slika)
+![Selenium IDE](dodatak_izvjestaju/selenium-ide.png)
 
 ### 2.2. NUnit Selenium
 
-* **Putanja do NUnit projekta:** [/nunit/...]
-* **Commit hash sa implementiranim testovima:** [hash]
+* **Putanja do NUnit projekta:** `/nunit/SweetShopTests`
+* **Commit hash sa implementiranim testovima:** `3341138`
 
 | Testiny ID | Naziv test metode (Klasa.Metoda) | Rezultat izvršavanja |
 | :---: | :--- | :---: |
-| [TC-1] | [Klasa.Metoda] | [Passed/Failed] |
+| TC-1 | LoginTests.TC_1_IspravnaPrijava | Passed |
+| TC-2 | LoginTests.TC_2_PogresnaLozinka | Failed |
+| TC-3 | LoginTests.TC_3_NeispravanEmail | Passed |
+| TC-4 | LoginTests.TC_4_Dashboard | Passed |
+| TC-5 | LoginTests.TC_5_PrethodneNarudzbe | Passed |
+| TC-6 | BasketTests.TC_6_PregledSlatkisa | Passed |
+| TC-7 | BasketTests.TC_7_DodavanjeProizvoda | Passed |
+| TC-8 | BasketTests.TC_8_ViseProizvoda | Passed |
+| TC-9 | BasketTests.TC_9_UkupnaCijena | Failed |
+| TC-10 | BasketTests.TC_10_Uklanjanje | Passed |
+| TC-11 | BasketTests.TC_11_Praznjenje | Passed |
+| TC-12 | BasketTests.TC_12_Preuzimanje | Passed |
+| TC-13 | BasketTests.TC_13_StandardnaDostava | Passed |
 
 ### 2.3. Primijenjeni dizajn paterni
 
 | Patern | Klasa / klase u kodu | Uloga u projektu (1 rečenica) |
 | :--- | :--- | :--- |
-| **Page Object Model** | [klase] | [uloga] |
-| **Singleton** | [klasa] | [uloga] |
+| **Page Object Model** | BasePage, LoginPage, DashboardPage, SweetsPage, BasketPage | Lokatori i akcije svake stranice izdvojeni su iz testova. |
+| **Singleton** | Driver | Osigurava da u jednom trenutku postoji samo jedna instanca WebDrivera. |
 
 ### 2.4. Dokaz izvršavanja
 **Screenshot Test Explorera (svi NUnit testovi):**
 
-(slika)
+![Test Explorer](dodatak_izvjestaju/nunit.png)
 
 ### 2.5. Diskusija
-**Kratka analiza (maksimalno 3 rečenice):** [Poređenje Selenium IDE i NUnit pristupa.]
+Selenium IDE je brži za pravljenje jednostavnih testova, ali je njegova komanda `type` u novom Firefoxu prijavljivala grešku, pa je unos zamijenjen skriptom. NUnit traži više koda, ali se zahvaljujući POM paternu lakše održava. Oba pristupa dala su iste rezultate: 11 testova prolazi, a TC-2 i TC-9 padaju zbog grešaka u aplikaciji.
 
 ---
 
